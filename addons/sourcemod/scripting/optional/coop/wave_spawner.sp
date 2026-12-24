@@ -14,13 +14,16 @@
 #define TEAM_INFECTED 3
 #define ZC_WITCH 7
 #define ZC_TANK 8
+#define WAVE_SPAWNER_VERSION "1.1.3"
+#define PUBLISH_RETRY_INTERVAL 0.5
+#define PUBLISH_RETRY_LIMIT 10
 
 public Plugin myinfo =
 {
     name = "Coop Wave Spawner",
     author = "海洋空氣, norths7ar",
     description = "Runs the single wave-based Special Infected spawn model for Coop.",
-    version = "1.1.2",
+    version = WAVE_SPAWNER_VERSION,
     url = "https://github.com/Sglight/L4D2-AstMod-Scriptings/"
 };
 
@@ -45,8 +48,9 @@ bool g_bWaveSettingsPending;
 int g_iPreparedLimits[6];
 int g_iPreparedDirection;
 int g_iComposition[6];
-bool g_bCompositionBuilt;
 bool g_bCompositionReady;
+Handle g_hPublishRetry;
+int g_iPublishRetries;
 bool g_bMapReady;
 bool g_bRoundEnded;
 float g_fFirstDeathTime;
@@ -78,7 +82,7 @@ int g_iRotationLimits[ZC_WITCH];
 public void OnPluginStart()
 {
     LoadTranslations("wave_spawner.phrases");
-    CreateConVar("wave_spawner_version", "1.1.2", "Coop Wave Spawner version.", FCVAR_NOTIFY | FCVAR_DONTRECORD);
+    CreateConVar("wave_spawner_version", WAVE_SPAWNER_VERSION, "Coop Wave Spawner version.", FCVAR_NOTIFY | FCVAR_DONTRECORD);
     g_RotationQueue = new ArrayList();
     g_cvInterval = CreateConVar("wave_interval", "8.0", "Interval selected for the next SI wave; running timers keep their snapshot.", FCVAR_NOTIFY, true, 0.0, true, 10000.0);
     g_cvSize = CreateConVar("wave_size", "3", "Size selected for the next SI wave; a spawning wave keeps its snapshot.", FCVAR_NOTIFY, true, 1.0, true, 32.0);
@@ -137,6 +141,7 @@ public void OnMapStart()
 public void OnMapEnd()
 {
     g_bMapReady = false;
+    g_hPublishRetry = null; // TIMER_FLAG_NO_MAPCHANGE
     g_hWaveTimer = null;
     g_hVote = INVALID_HANDLE;
     g_iVoteInitiator = 0;
@@ -184,8 +189,6 @@ void ApplyPendingSettings()
     g_iPreparedDirection = g_cvWaveFields[8].IntValue;
     PrepareRotation();
     g_bWaveSettingsPending = false;
-    g_bCompositionBuilt = false;
-    g_bCompositionReady = false;
 }
 
 void BuildWaveComposition()
@@ -214,16 +217,49 @@ void BuildWaveComposition()
             g_iComposition[selected]++;
         }
     }
-    g_bCompositionBuilt = true;
 }
 
 void PrepareWave()
 {
     if (!g_bMapReady || g_bRoundEnded || g_bWaveStarted) return;
+    delete g_hPublishRetry;
     if (g_bWaveSettingsPending) ApplyPendingSettings();
-    if (!g_bCompositionBuilt) BuildWaveComposition();
-    // A failed publication retries the same draw, not a new composition.
-    if (!g_bCompositionReady) g_bCompositionReady = PublishWaveComposition();
+    BuildWaveComposition();
+    if (TryPublishWave()) return;
+
+    // Retry this draw even if the Director never requests a spawn. Only new
+    // settings or a new wave may replace it and start another retry window.
+    g_iPublishRetries = 0;
+    g_hPublishRetry = CreateTimer(PUBLISH_RETRY_INTERVAL, Timer_RetryPublication, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
+}
+
+bool TryPublishWave()
+{
+    bool wasReady = g_bCompositionReady;
+    g_bCompositionReady = PublishWaveComposition();
+    if (g_bCompositionReady && !wasReady)
+    {
+        // A settings change can restore publication before the next retry.
+        // Recheck quota in case the last SI died while publication was blocked.
+        ResetDirectorTimers();
+        EnsureWaveProgress(0);
+    }
+    return g_bCompositionReady;
+}
+
+Action Timer_RetryPublication(Handle timer)
+{
+    g_iPublishRetries++;
+    if (!TryPublishWave())
+    {
+        if (g_iPublishRetries < PUBLISH_RETRY_LIMIT) return Plugin_Continue;
+        char map[PLATFORM_MAX_PATH], mode[64];
+        GetCurrentMap(map, sizeof(map));
+        FindConVar("mp_gamemode").GetString(mode, sizeof(mode));
+        LogError("Cannot publish SI wave on %s (mp_gamemode=%s) after %d retries. Normal SI spawns blocked. Check g_ModeScript.ApplyDirectorOptions, then run sm_spawnwave.", map, mode, g_iPublishRetries);
+    }
+    g_hPublishRetry = null;
+    return Plugin_Stop;
 }
 
 void CountRotationAlive(int counts[ZC_WITCH], int skipClient = 0)
@@ -297,6 +333,7 @@ void ReturnRotationClass(int zombieClass, int deadClient)
 public void Event_RoundBoundary(Event event, const char[] name, bool dontBroadcast)
 {
     g_bRoundEnded = StrEqual(name, "round_end");
+    delete g_hPublishRetry;
     delete g_hWaveTimer;
     g_iAliveSICount = 0;
     ResetWaveState();
@@ -332,10 +369,8 @@ public Action L4D_OnSpawnSpecial(int &zombieClass, const float vecPos[3], const 
         if (!g_bMapReady || g_bRoundEnded) return Plugin_Handled;
         if (!g_bWaveStarted && (g_bWaveSettingsPending || !g_bCompositionReady))
         {
-            // The Director has already selected a class at this hook. If its
-            // settings were not ready, prepare outside the spawn call and let
-            // it select again instead of mixing two settings in the first SI.
-            RequestFrame(PrepareWaveNextFrame);
+            // The Director already selected a class. Publication owns retries;
+            // this request must not consume a slot or restart the retry window.
             return Plugin_Handled;
         }
         int size = g_bWaveStarted ? g_iWaveSize : g_iPreparedSize;
@@ -353,11 +388,6 @@ public Action L4D_OnSpawnSpecial(int &zombieClass, const float vecPos[3], const 
         }
     }
     return Plugin_Continue;
-}
-
-void PrepareWaveNextFrame(any data)
-{
-    PrepareWave();
 }
 
 public void L4D_OnSpawnSpecial_Post(int client, int zombieClass, const float vecPos[3], const float vecAng[3])
@@ -480,16 +510,12 @@ void ResetWaveNow()
     g_iSpawnedSICount = g_iAliveSICount;
     g_bHasFirstDeath = false;
     g_bWaveStarted = false;
-    g_bCompositionBuilt = false;
     g_bCompositionReady = false;
-
-    if (!g_bMapReady)
-    {
-        return;
-    }
-
     PrepareWave();
+}
 
+void ResetDirectorTimers()
+{
     int entity = CreateEntityByName("logic_script");
     if (entity != -1)
     {

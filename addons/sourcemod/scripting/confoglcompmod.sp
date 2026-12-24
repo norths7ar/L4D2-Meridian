@@ -3,7 +3,7 @@
 
 #define DEBUG_ALL				   0
 
-#define PLUGIN_VERSION			   "2.6.1"
+#define PLUGIN_VERSION			   "2.6.2"
 
 // Using these macros, you can disable unnecessary modules,
 // and they will not be included in the plugin at compile time,
@@ -111,7 +111,7 @@
 public Plugin myinfo =
 {
 	name		= "Confogl's Competitive Mod",
-	author		= "Confogl Team, A1m`",
+	author		= "Confogl Team, A1m`, norths7ar",
 	description = "A competitive mod for L4D2",
 	version		= PLUGIN_VERSION,
 	url			= "https://github.com/L4D-Community/L4D2-Competitive-Framework"
@@ -308,6 +308,11 @@ public void OnMapEnd()
 #endif
 
 #if MODULE_CVARSETTINGS
+
+public void OnMapInit(const char[] mapName)
+{
+	CVS_OnMapInit();
+}
 
 public void OnConfigsExecuted()
 {

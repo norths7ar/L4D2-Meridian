@@ -49,6 +49,29 @@ void CVS_OnModuleEnd()
 	ClearAllSettings();
 }
 
+void CVS_OnMapInit()
+{
+	// Host_NewGame can replace the mutation before the Director loads its
+	// scripts. OnMapStart is already too late to select the mode script.
+	if (!bTrackingStarted || !IsPluginEnabled()) {
+		return;
+	}
+
+	ConVar mode = FindConVar("mp_gamemode");
+	int index = CvarSettingsArray.FindValue(mode, CVSEntry::CVSE_cvar);
+	if (index == -1) {
+		return;
+	}
+
+	CVSEntry entry;
+	CvarSettingsArray.GetArray(index, entry, sizeof(entry));
+	char current[CVS_CVAR_MAXLEN];
+	mode.GetString(current, sizeof(current));
+	if (!StrEqual(current, entry.CVSE_newval)) {
+		mode.SetString(entry.CVSE_newval);
+	}
+}
+
 void CVS_OnConfigsExecuted()
 {
 	ResolvePendingCvars();
