@@ -3,6 +3,7 @@
 
 #include <sourcemod>
 #include <colors>
+#include <left4dhooks>
 
 #define STEAMID_SIZE 32
 
@@ -29,15 +30,14 @@ ConVar
 bool
 	IsLateLoad = false,
 	isFirstHalf = true,
-	isMatchLife = true,
 	isTransfer = false;
 
 public Plugin myinfo =
 {
 	name = "LerpMonitor++",
-	author = "ProdigySim, Die Teetasse, vintik, A1m`",
+	author = "ProdigySim, Die Teetasse, vintik, A1m`, norths7ar",
 	description = "Keep track of players' lerp settings",
-	version = "2.4.2",
+	version = "2.4.3",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"
 };
 
@@ -74,7 +74,6 @@ public void OnPluginStart()
 	HookEvent("round_end", Event_RoundEnd, EventHookMode_PostNoCopy);
 	HookEvent("player_team", OnTeamChange, EventHookMode_Post);
 	HookEvent("player_disconnect", Event_PlayerDisconnect, EventHookMode_Post);
-	HookEvent("player_left_start_area", Event_RoundGoesLive, EventHookMode_PostNoCopy);
 
 	// create arrays
 	ArrLerpsValue = new StringMap();
@@ -116,23 +115,12 @@ Action Process(Handle hTimer, int userid)
 	return Plugin_Stop;
 }
 
-public void OnMapStart()
-{
-	isMatchLife = false;
-}
-
 public void OnMapEnd()
 {
 	isFirstHalf = true;
+	isTransfer = false;
 	ArrLerpsValue.Clear();
 	ArrLerpsCountChanges.Clear();
-}
-
-void Event_RoundGoesLive(Event hEvent, const char[] name, bool dontBroadcast)
-{
-	//This event works great with the plugin readyup.smx (does not conflict)
-	//This event works great in different game modes: versus, coop, scavenge and etc
-	isMatchLife = true;
 }
 
 public void OnClientSettingsChanged(int client)
@@ -188,7 +176,6 @@ Action Timer_RoundEndDelay(Handle hTimer)
 {
 	isFirstHalf = false;
 	isTransfer = true;
-	isMatchLife = false;
 
 	ArrLerpsCountChanges.Clear();
 
@@ -303,7 +290,8 @@ void ProcessPlayerLerp(int client, bool load = false, bool team = false)
 		return;
 	}
 
-	if (isMatchLife || !cVarReadyUpLerpChanges.BoolValue) { // Midgame?
+	// Checkpoint transitions can start gameplay without player_left_start_area.
+	if (!cVarReadyUpLerpChanges.BoolValue || (!isTransfer && L4D_HasAnySurvivorLeftSafeArea())) {
 		int count = 0;
 		ArrLerpsCountChanges.GetValue(steamID, count);
 		count++;

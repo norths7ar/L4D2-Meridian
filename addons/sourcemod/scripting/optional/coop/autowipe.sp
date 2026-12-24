@@ -17,7 +17,7 @@ public Plugin myinfo =
     name = "AutoWipe",
     author = "Breezy, 海洋空氣, norths7ar",
     description = "Automatically rescues survivors when every living teammate is pinned.",
-    version = "1.6.2"
+    version = "1.6.3"
 };
 
 ConVar g_cvEnabled;
@@ -25,18 +25,15 @@ ConVar g_cvWipeDamage;
 ConVar g_cvMaxIncaps;
 ConVar g_cvReviveHealth;
 
-bool g_bCanStart;      // Prevent AutoWipe before survivors have left the start area.
-bool g_bWipePending;   // Prevent multiple wipe timers from being scheduled together.
+bool g_bLeftSafeArea;
 Handle g_hWipeTimer;
-bool g_bRoundLive;
 int g_iPinHealth[MAXPLAYERS + 1];
 int g_iCarryUser[MAXPLAYERS + 1];
 
 public void OnPluginStart()
 {
     g_cvEnabled = CreateConVar("autowipe_enable", "0", "Enable AutoWipe.", FCVAR_NOTIFY, true, 0.0, true, 1.0);
-    // Enable only after the round starts; disable again at every round boundary.
-    HookEvent("player_left_start_area", Event_EnableAutoWipe, EventHookMode_PostNoCopy);
+    HookEvent("round_start", Event_DisableAutoWipe, EventHookMode_PostNoCopy);
     HookEvent("map_transition", Event_DisableAutoWipe, EventHookMode_PostNoCopy);
     HookEvent("mission_lost", Event_DisableAutoWipe, EventHookMode_PostNoCopy);
     HookEvent("round_end", Event_DisableAutoWipe, EventHookMode_PostNoCopy);
@@ -58,26 +55,21 @@ public void OnPluginStart()
 
 public void OnMapStart()
 {
-    g_bCanStart = false;
-    g_bWipePending = false;
-    g_bRoundLive = false;
+    g_bLeftSafeArea = L4D_HasAnySurvivorLeftSafeArea();
     ResetPins();
 }
 
 public void OnMapEnd()
 {
+    g_bLeftSafeArea = false;
     g_hWipeTimer = null; // TIMER_FLAG_NO_MAPCHANGE owns its destruction.
 }
 
-
-public Action Event_DisableAutoWipe(Event event, const char[] name, bool dontBroadcast)
+public void Event_DisableAutoWipe(Event event, const char[] name, bool dontBroadcast)
 {
-    g_bCanStart = false;
-    g_bWipePending = false;
-    g_bRoundLive = false;
+    g_bLeftSafeArea = false;
     delete g_hWipeTimer;
     ResetPins();
-    return Plugin_Continue;
 }
 
 void ResetPin(int client)
@@ -165,29 +157,23 @@ public void Event_PinEnd(Event event, const char[] name, bool dontBroadcast)
     if (client > 0) ResetPin(client);
 }
 
-public Action Event_EnableAutoWipe(Event event, const char[] name, bool dontBroadcast)
+// Native checkpoint transitions skip player_left_start_area. The post forward
+// excludes exit attempts blocked by ready-up.
+public void L4D_OnFirstSurvivorLeftSafeArea_Post(int client)
 {
-    g_bRoundLive = true;
-    g_bCanStart = IsEnabled();
-    return Plugin_Continue;
+    g_bLeftSafeArea = L4D_HasAnySurvivorLeftSafeArea();
 }
 
 public void OnGameFrame()
 {
+    if (!g_bLeftSafeArea) return;
     if (!IsEnabled())
     {
-        g_bCanStart = false;
-        g_bWipePending = false;
         delete g_hWipeTimer;
         return;
     }
 
-    if (g_bRoundLive && !g_bWipePending)
-    {
-        g_bCanStart = true;
-    }
-
-    if (g_bWipePending || IsTeamDead() || !g_bCanStart || g_cvMaxIncaps == null || g_cvMaxIncaps.IntValue == 0)
+    if (g_hWipeTimer != null || g_cvMaxIncaps == null || g_cvMaxIncaps.IntValue == 0)
     {
         return;
     }
@@ -196,20 +182,17 @@ public void OnGameFrame()
     if (IsTeamPinned())
     {
         g_hWipeTimer = CreateTimer(1.0, Timer_AutoWipe, _, TIMER_FLAG_NO_MAPCHANGE);
-        g_bWipePending = true;
     }
 }
 
 public Action Timer_AutoWipe(Handle timer)
 {
     g_hWipeTimer = null;
-    if (g_bRoundLive && IsEnabled() && IsTeamPinned())
+    if (g_bLeftSafeArea && IsEnabled() && IsTeamPinned())
     {
         WipeSurvivors();
     }
 
-    g_bCanStart = IsEnabled();
-    g_bWipePending = false;
     return Plugin_Stop;
 }
 
@@ -329,18 +312,6 @@ bool IsTeamPinned()
         }
     }
     return foundAliveSurvivor;
-}
-
-bool IsTeamDead()
-{
-    for (int client = 1; client <= MaxClients; client++)
-    {
-        if (IsSurvivor(client) && IsPlayerAlive(client))
-        {
-            return false;
-        }
-    }
-    return true;
 }
 
 bool IsPinned(int client)
