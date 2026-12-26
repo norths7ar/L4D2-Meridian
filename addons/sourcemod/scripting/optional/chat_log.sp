@@ -8,7 +8,7 @@ public Plugin myinfo =
     name = "Chat and Command Log",
     author = "norths7ar",
     description = "Daily player chat and command input logs",
-    version = "1.0.0"
+    version = "1.1.0"
 };
 
 enum { Chat, Commands, LogCount }
@@ -39,17 +39,23 @@ public void OnClientConnected(int client)
     g_chatKey[client][0] = '\0';
 }
 
+// A leading space lets players show a command in chat without running it.
+bool IsChatCommand(const char[] text)
+{
+    return text[0] == '!' || text[0] == '/';
+}
+
 public void OnClientSayCommand_Post(int client, const char[] command, const char[] args)
 {
     if (client <= 0 || !IsClientConnected(client) || IsFakeClient(client)) return;
-    char text[512];
-    strcopy(text, sizeof(text), args);
-    TrimString(text);
-    if (!text[0] || text[0] == '!' || text[0] == '/') return;
+    if (IsChatCommand(args)) return;
+    int start = 0;
+    while (args[start] && IsCharSpace(args[start])) start++;
+    if (!args[start]) return;
     bool team = StrEqual(command, "say_team", false);
     // BaseChat can be absent or pass these through for unprivileged clients.
-    if (text[0] == '@' && (team || text[1] == '@')) return;
-    WriteEntry(Chat, client, team ? "TEAM" : "ALL", text);
+    if (args[start] == '@' && (team || args[start + 1] == '@')) return;
+    WriteEntry(Chat, client, team ? "TEAM" : "ALL", args);
 }
 
 public Action ObserveInput(int client, const char[] command, int argc)
@@ -60,13 +66,15 @@ public Action ObserveInput(int client, const char[] command, int argc)
     if (!chat && !StrEqual(command, "sm", false) && StrContains(command, "sm_", false) != 0)
         return Plugin_Continue;
     if (!IsClientConnected(client) || IsFakeClient(client)) return Plugin_Continue;
+    // Competitive slot binds also send this on servers without ghost warp.
+    if (!chat && StrEqual(command, "sm_warpto", false) && !CommandExists(command))
+        return Plugin_Continue;
 
     char input[512];
     GetCmdArgString(input, sizeof(input));
     StripQuotes(input);
+    if (chat && !IsChatCommand(input)) return Plugin_Continue;
     TrimString(input);
-
-    if (chat && input[0] != '!' && input[0] != '/') return Plugin_Continue;
 
     char token[64];
     int next = 0;
