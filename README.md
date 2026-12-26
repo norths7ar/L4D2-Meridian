@@ -1,6 +1,6 @@
-# AstRedux
+# L4D2-Meridian
 
-以 **AstRedux 药役**为主要维护方向的求生之路 2 服务端配置，基于 [L4D2 Competitive Rework](https://github.com/SirPlease/L4D2-Competitive-Rework)，同时保留 Zone 系列药抗模式。
+Meridian 是基于 [L4D2 Competitive Rework](https://github.com/SirPlease/L4D2-Competitive-Rework) 的求生之路 2 服务端框架，维护模式配置、插件、脚本和地图规则。当前以 **AstRedux 药役**为主，同时保留 Zone 系列药抗模式。
 
 AstRedux 基于海洋空气开发的 AstMod（Amethyst）继续开发，支持 1–4 人游玩，难度随人数调整。
 
@@ -16,16 +16,20 @@ AstRedux 基于海洋空气开发的 AstMod（Amethyst）继续开发，支持 1
 
 ## 项目文档
 
-- [服务器运维](docs/server-operations.md)
 - [框架配置架构](docs/architecture.md)
+- [AstRedux 设计决策](docs/astredux-design.md)
+- [游戏服配置与排障](docs/server-operations.md)
+- [Azimuth：服务器安装、部署与监控](https://github.com/norths7ar/L4D2-Azimuth/blob/main/docs/server.md)
 - [更新日志](docs/CHANGELOG.md)
 - [开发计划](docs/ROADMAP.md)
-- [AstRedux 设计决策](docs/astredux-design.md)
 
 ### 详细配置文档
 
 - [地图规则配置](docs/configuration/map-rules.md)
 - [资源规则配置](docs/configuration/resource-rules.md)
+- [准备、暂停与开局归位](docs/configuration/ready-pause.md)
+- [特感 AI：行为与设计取舍](docs/configuration/special-infected-ai.md)
+- [Tank AI：追击、越障与攻击取舍](docs/configuration/tank-ai.md)
 
 ## 来源与致谢
 

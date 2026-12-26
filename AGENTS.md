@@ -2,7 +2,8 @@
 
 ## 项目与维护者
 
-- 本仓库是基于 L4D2 Competitive Rework 的服务端配置，当前以 AstRedux Coop/PVE 为维护主线。项目定位和常用入口见 `README.md`。
+- Meridian 是基于 L4D2 Competitive Rework 的服务端框架，当前以 AstRedux Coop/PVE 为维护主线。项目定位和常用入口见 `README.md`。
+- 游戏内的模式、插件、地图规则和战役菜单策略由 Meridian 维护。VPK 校验、菜单生成、主机部署和监控工具在独立仓库 L4D2-Azimuth 维护。
 - AstMod 保留在 `archive/astmod-legacy` 分支和 `v1.3.0` 标签，主分支维护 AstRedux 与现有 Zone 系列模式。
 - 维护者的公开署名是 **Northstar**。插件作者、源码注释和文档署名统一使用此拼写。GitHub 登录名 `norths7ar` 用于账号和仓库地址。修改或迁移已有代码时保留原作者署名，并依据实际贡献补充。
 - 插件的 `myinfo.author` 与源码署名保持一致。保留已有的上游来源链接；指向本项目时，`myinfo.url` 使用 `<meridian>` 中的 `MERIDIAN_URL`。
@@ -10,7 +11,7 @@
 
 ## 文档与表达
 
-创建、修改或评审项目文档，以及组织较长技术说明时，主动使用 `writing-fidelity`。交付前审视本次文本 diff 的内容取舍、组织和措辞。
+创建、修改或评审项目文档，以及组织较长技术说明时，主动使用 `writing-guidance`。交付前审视本次文本 diff 的内容取舍、组织和措辞。
 
 各类信息按以下分工维护：
 
@@ -20,8 +21,7 @@
 | `docs/architecture.md` | 框架级产品设计与模块关系 |
 | `docs/astredux-design.md` | AstRedux 的设计动机、玩法机制与取舍，兼顾维护者回查 |
 | `docs/configuration/` | 需要独立查阅的较长配置说明 |
-| `docs/server-operations.md` | 日常部署与服务器运维 |
-| `ops/README.md` | 运维工具的安装与维护 |
+| `docs/server-operations.md` | 游戏服配置、管理员命令、战役菜单与日志排障 |
 | `docs/ROADMAP.md` | 后续计划 |
 | `docs/CHANGELOG.md` | 已完成的变化与版本历史 |
 | cfg、SourcePawn、VScript、Stripper 与插件加载文件 | 实际运行行为及配置值 |
