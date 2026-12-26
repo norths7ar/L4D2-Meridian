@@ -10,6 +10,7 @@
 #define RESETMINTIME   60.0
 
 static int RM_iAutoloadGeneration;
+static bool RM_bInitialConfigQueued;
 
 static bool
 	RM_bDebugEnabled = RM_DEBUG,
@@ -95,6 +96,7 @@ void RM_OnModuleStart()
 
 		RM_bIsPluginsLoaded = true;
 		RM_hReloaded.SetInt(0);
+		RM_bInitialConfigQueued = true;
 		RM_Match_Load();
 		return;
 	}
@@ -120,6 +122,13 @@ void RM_OnModuleStart()
 
 void RM_OnMapStart()
 {
+	// Late-load OnMapStart follows the initial config queued by RM_OnModuleStart.
+	if (RM_bInitialConfigQueued)
+	{
+		RM_bInitialConfigQueued = false;
+		return;
+	}
+
 	if (!RM_bIsMatchModeLoaded)
 	{
 		return;
@@ -135,6 +144,7 @@ void RM_OnMapStart()
 
 void RM_OnMapEnd()
 {
+	RM_bInitialConfigQueued = false;
 	// A queued autoload must not survive a map transition.
 	RM_iAutoloadGeneration++;
 }
