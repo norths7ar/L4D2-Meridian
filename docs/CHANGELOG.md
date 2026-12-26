@@ -7,6 +7,7 @@
 - 修复 Confogl 重载时重复执行 `confogl.cfg` 的问题，更新 `command_buffer` 至 2.11，减少命令处理和溢出重试时的复制开销。
 - **Fatal Freight**：修复 M4 事件门被挡后可能永久关闭的问题。
 - **Dead Before Dawn DC**：调整 M1 坠毁直升机附近的 AI 寻路，封堵机身和相邻绿篱上的站位。
+- 修复口水和火焰部分扩散节点不可见的问题。AstRedux 和 ZoneMod 的死亡口水上限设为 1 个节点。
 
 ## v2.0.9 - 2026-12-24
 
