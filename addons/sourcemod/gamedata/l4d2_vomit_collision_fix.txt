@@ -38,6 +38,12 @@
 
 		"Offsets"
 		{
+			"OS"
+			{
+				"linux"		"1"
+				"windows"	"0"
+			}
+
 			"CBaseEntity::PhysicsSolidMaskForEntity"
 			{
 				"linux"		"178"

@@ -5,7 +5,7 @@
 #include <sdktools>
 #include <dhooks>
 
-#define PLUGIN_VERSION "1.1"
+#define PLUGIN_VERSION "1.2"
 #define GAMEDATA_FILE "l4d2_vomit_collision_fix"
 #define TEAM_SURVIVOR 2
 
@@ -53,13 +53,26 @@ public void OnPluginStart()
 		SetFailState("Missing gamedata \"%s\"", GAMEDATA_FILE);
 	}
 
+	int os = gd.GetOffset("OS");
 	g_hPhysicsSolidMask = DynamicHook.FromConf(gd, "CBaseEntity::PhysicsSolidMaskForEntity");
 	g_hTestHitboxes = DynamicHook.FromConf(gd, "CBaseEntity::TestHitboxes");
 	delete gd;
 
+	if (os == -1)
+	{
+		SetFailState("Missing OS offset in " ... GAMEDATA_FILE);
+	}
+
 	if (!g_hPhysicsSolidMask || !g_hTestHitboxes)
 	{
 		SetFailState("Failed to set up hooks from gamedata \"%s\"", GAMEDATA_FILE);
+	}
+
+	// Linux: keep hooks for the entity lifetime. Repatching the player vtables
+	// every spray frame repeatedly scans /proc/self/maps in SourceHook.
+	if (os == 1)
+	{
+		HookPlayerHitboxes();
 	}
 
 	int entity = -1;
@@ -104,7 +117,13 @@ MRESReturn Vomit_PhysicsSolidMaskForEntity_Post(DHookReturn hReturn)
 		return MRES_Ignored;
 	}
 
-	HookPlayerHitboxes();
+	// Windows target scans can run on worker threads (upstream #1036).
+	// Keep the upstream one-frame hook window there.
+	if (!g_bHitboxHooked)
+	{
+		HookPlayerHitboxes();
+		RequestFrame(Frame_UnhookPlayerHitboxes);
+	}
 
 	hReturn.Value = hReturn.Value | CONTENTS_HITBOX;
 	return MRES_Override;
@@ -112,11 +131,6 @@ MRESReturn Vomit_PhysicsSolidMaskForEntity_Post(DHookReturn hReturn)
 
 void HookPlayerHitboxes()
 {
-	if (g_bHitboxHooked)
-	{
-		return;
-	}
-
 	for (int i = 1; i <= MaxClients; i++)
 	{
 		if (IsClientInGame(i))
@@ -126,7 +140,6 @@ void HookPlayerHitboxes()
 	}
 
 	g_bHitboxHooked = true;
-	RequestFrame(Frame_UnhookPlayerHitboxes);
 }
 
 void Frame_UnhookPlayerHitboxes()
