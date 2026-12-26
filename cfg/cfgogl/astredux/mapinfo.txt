@@ -3322,6 +3322,18 @@
 		"end_dist"		"64"
 	}
 
+	"gr-mapone-7"
+	{
+		"tank_ban_flow"
+		{
+			"Split apartment start"
+			{
+				"min"		"0"
+				"max"		"59"
+			}
+		}
+	}
+
 	"zc_m1"
 	{
 		"start_point"		"-9489.070312 9707.517578 1245.214844"
