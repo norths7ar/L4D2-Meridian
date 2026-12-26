@@ -66,9 +66,6 @@ public Action ObserveInput(int client, const char[] command, int argc)
     if (!chat && !StrEqual(command, "sm", false) && StrContains(command, "sm_", false) != 0)
         return Plugin_Continue;
     if (!IsClientConnected(client) || IsFakeClient(client)) return Plugin_Continue;
-    // Competitive slot binds also send this on servers without ghost warp.
-    if (!chat && StrEqual(command, "sm_warpto", false) && !CommandExists(command))
-        return Plugin_Continue;
 
     char input[512];
     GetCmdArgString(input, sizeof(input));

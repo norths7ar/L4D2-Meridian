@@ -52,6 +52,6 @@ journalctl -u l4d2 -t l4d2-restart --since today
 
 SourceMod 日志位于游戏目录的 `addons/sourcemod/logs/`，引擎日志位于 `logs/`。启用崩溃诊断时另查 `/home/l4d2/server/debug.log`；报告是否包含完整回溯取决于 core 是否可用。
 
-AstRedux 在 SourceMod 日志目录按日期生成 `chat_YYYYMMDD.log`（全体和队伍聊天）和 `commands_YYYYMMDD.log`（聊天指令和玩家控制台的 SourceMod 指令）。聊天中的 `!` 或 `/` 只有位于首字符时才算指令，带前导空格的示例按聊天原文记录。未注册 `sm_warpto` 时忽略该控制台输入，避免竞技绑键刷屏。指令参数默认脱敏，日志仅记录玩家输入，无法据此判断指令是否执行成功。插件不会自动清理旧日志。
+AstRedux 在 SourceMod 日志目录按日期生成 `chat_YYYYMMDD.log`（全体和队伍聊天）和 `commands_YYYYMMDD.log`（聊天指令和玩家控制台的 SourceMod 指令）。指令参数默认脱敏，日志仅记录玩家输入，无法据此判断指令是否执行成功。插件不会自动清理旧日志。
 
 报错时记录时间、地图、模式和操作步骤，并保留对应日志。新增地图或更新插件后，实际验证模式加载、准备开局和换图；VPK 校验通过但游戏仍缺图时，检查引擎 `maps` 输出及 Campaign Switcher 日志。
