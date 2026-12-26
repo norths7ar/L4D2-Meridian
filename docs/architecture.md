@@ -2,18 +2,20 @@
 
 面向维护者，记录基于 Competitive Rework 的配置分层、组件职责与设计原则。本文不专属于任何模式；具体玩法由配置和实现表达，变更记录见 [更新日志](CHANGELOG.md)。
 
-## 配置调用链
+## 模式配置结构
 
 ```text
-configs/matchmodes.txt：注册模式 ID 和显示名
-  → cfg/cfgogl/<mode>/
-      → shared_cvars.cfg：模式身份、mutation、Stripper 与共同规则
-      → confogl_plugins.cfg：插件加载清单或有序 exec 子清单
-      → confogl.cfg / confogl_off.cfg：进入与退出模式
-      → mapinfo.txt：地图例外
+模式配置
+├─ addons/sourcemod/configs/matchmodes.txt：注册模式 ID 和显示名
+└─ cfg/cfgogl/<mode>/：模式 ID 对应的配置目录
+   ├─ confogl.cfg：进入模式，加载共享规则和本模式的配置
+   ├─ shared_cvars.cfg：模式身份、mutation、Stripper 与共享规则（可跨模式引用）
+   ├─ confogl_plugins.cfg：插件加载清单
+   ├─ confogl_off.cfg：退出模式时收尾
+   └─ mapinfo.txt：地图例外
 ```
 
-插件加载清单可以直接加载，也可以按命令缓冲限制拆分为有序子清单。清单只负责插件生命周期命令与 `exec`；玩法 CVar 放在规则配置中。
+插件加载清单可以直接加载插件，也可以按命令缓冲限制拆分为有序子清单。清单只负责插件生命周期命令与 `exec`；玩法 CVar 放在规则配置中。
 
 ## 分层与权威位置
 
@@ -21,7 +23,7 @@ configs/matchmodes.txt：注册模式 ID 和显示名
 | --- | --- | --- |
 | 服务器相关 | 不随模式改变的网络、日志与服务器设置 | `cfg/server.cfg` |
 | 通用修复 | 无关模式的引擎修复 | `cfg/generalfixes.cfg` |
-| 模式注册 | 模式 ID 与显示名 | `configs/matchmodes.txt` |
+| 模式注册 | 模式 ID 与显示名 | `addons/sourcemod/configs/matchmodes.txt` |
 | 模式规则 | mutation、插件组合、参数与退出收尾 | `cfg/cfgogl/<mode>/` |
 | 地图例外 | 地图配置与实体调整 | `mapinfo.txt`、Stripper |
 | 运行时调整 | 有生命周期的临时覆盖 | 对应组件 |
