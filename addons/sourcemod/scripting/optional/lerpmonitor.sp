@@ -35,7 +35,7 @@ bool
 public Plugin myinfo =
 {
 	name = "LerpMonitor++",
-	author = "ProdigySim, Die Teetasse, vintik, A1m`, norths7ar",
+	author = "ProdigySim, Die Teetasse, vintik, A1m`, Northstar",
 	description = "Keep track of players' lerp settings",
 	version = "2.4.3",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"

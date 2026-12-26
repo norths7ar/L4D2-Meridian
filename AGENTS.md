@@ -4,7 +4,8 @@
 
 - 本仓库是基于 L4D2 Competitive Rework 的服务端配置，当前以 AstRedux Coop/PVE 为维护主线。项目定位和常用入口见 `README.md`。
 - AstMod 保留在 `archive/astmod-legacy` 分支和 `v1.3.0` 标签，主分支维护 AstRedux 与现有 Zone 系列模式。
-- 维护者为 **norths7ar**，本仓库原创代码使用该署名。修改或迁移已有代码时保留原作者署名，并依据实际贡献补充。
+- 维护者的公开署名是 **Northstar**。插件作者、源码注释和文档署名统一使用此拼写。GitHub 登录名 `norths7ar` 用于账号和仓库地址。修改或迁移已有代码时保留原作者署名，并依据实际贡献补充。
+- 插件的 `myinfo.author` 与源码署名保持一致。保留已有的上游来源链接；指向本项目时，`myinfo.url` 使用 `<meridian>` 中的 `MERIDIAN_URL`。
 - Competitive Rework 核心的大范围调整应有明确的项目需求，并经过针对性评审。
 
 ## 文档与表达

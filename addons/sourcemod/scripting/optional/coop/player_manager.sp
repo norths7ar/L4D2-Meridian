@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #include <left4dhooks>
@@ -45,9 +46,10 @@ StringMap g_reservations;
 public Plugin myinfo =
 {
 	name = "Coop player manager",
-	author = "海洋空氣, norths7ar",
+	author = "海洋空氣, Northstar",
 	description = "Coop join, spectator, bot-slot and player-team lifecycle",
-	version = "1.3.1"
+	version = "1.3.1",
+	url = MERIDIAN_URL
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int maxlen)

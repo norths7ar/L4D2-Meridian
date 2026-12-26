@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 #include <actions>
@@ -23,9 +24,10 @@ bool g_diagOwned[MAXPLAYERS + 1];
 public Plugin myinfo =
 {
     name = "SI native anti-retreat",
-    author = "OpenAI",
+    author = "Northstar",
     description = "Bounded pursuit during confirmed Charger and Smoker retreat actions",
-    version = "1.0.1"
+    version = "1.0.1",
+    url = MERIDIAN_URL
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)

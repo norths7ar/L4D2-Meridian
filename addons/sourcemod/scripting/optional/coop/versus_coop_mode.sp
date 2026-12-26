@@ -1,6 +1,7 @@
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <dhooks>
 #include <left4dhooks>
@@ -8,10 +9,9 @@
 #include <campaign_switcher>
 
 #define PLUGIN_NAME						"Versus Coop Mode"
-#define PLUGIN_AUTHOR					"sorallll, norths7ar"
+#define PLUGIN_AUTHOR					"sorallll, Northstar"
 #define PLUGIN_DESCRIPTION				""
 #define PLUGIN_VERSION					"1.1.0"
-#define PLUGIN_URL						""
 
 #define GAMEDATA						"versus_coop_mode"
 
@@ -43,7 +43,7 @@ public Plugin myinfo = {
 	author = PLUGIN_AUTHOR,
 	description = PLUGIN_DESCRIPTION,
 	version = PLUGIN_VERSION,
-	url = PLUGIN_URL
+	url = MERIDIAN_URL
 };
 
 public void OnPluginStart() {

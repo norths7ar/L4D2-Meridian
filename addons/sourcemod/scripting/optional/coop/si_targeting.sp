@@ -2,14 +2,16 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sourcescramble>
 
 public Plugin myinfo =
 {
     name = "SI bile-neutral targeting",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Removes bile-only victim retention without replacing engine target selection.",
-    version = "1.0.0"
+    version = "1.0.0",
+    url = MERIDIAN_URL
 };
 
 static const char PATCH_NAMES[][] = {

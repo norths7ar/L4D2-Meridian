@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #include <map_rules>
@@ -14,9 +15,10 @@ bool g_mapExplosivesAllowed;
 public Plugin myinfo =
 {
 	name = "Map Entity Rules",
-	author = "norths7ar",
+	author = "Northstar",
 	description = "Per-map rules for map-authored gameplay entities",
-	version = "1.2.0"
+	version = "1.2.0",
+	url = MERIDIAN_URL
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)

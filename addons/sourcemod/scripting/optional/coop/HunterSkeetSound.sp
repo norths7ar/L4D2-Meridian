@@ -1,6 +1,7 @@
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <coop_skill_detect>
 /**
@@ -11,9 +12,10 @@
 public Plugin myinfo =
 {
     name = "HunterSkeetSound",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Hunter and Jockey skeet sound from resolved skill events.",
-    version = "2.1.1"
+    version = "2.1.1",
+    url = MERIDIAN_URL
 };
 public void OnMapStart()
 {

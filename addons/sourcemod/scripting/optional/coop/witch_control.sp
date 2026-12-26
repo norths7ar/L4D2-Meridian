@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #undef REQUIRE_PLUGIN
@@ -22,9 +23,10 @@ enum WitchData
 public Plugin myinfo =
 {
     name = "Witch Control",
-    author = "norths7ar, CanadaRox",
+    author = "Northstar, CanadaRox",
     description = "Owns Witch eligibility and native proximity glow.",
-    version = "1.1.0"
+    version = "1.1.0",
+    url = MERIDIAN_URL
 };
 
 ConVar g_cvBlock;

@@ -21,7 +21,7 @@
 public Plugin myinfo =
 {
     name = "Coop Wave Spawner",
-    author = "海洋空氣, norths7ar",
+    author = "海洋空氣, Northstar",
     description = "Runs the single wave-based Special Infected spawn model for Coop.",
     version = WAVE_SPAWNER_VERSION,
     url = "https://github.com/Sglight/L4D2-AstMod-Scriptings/"

@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 
 #define INSTRUCTOR_FILE "scripts/instructor_lessons.txt"
@@ -13,9 +14,10 @@ bool g_HasOriginalData;
 public Plugin myinfo =
 {
     name = "Instructor Filter Support",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Allows optional client instructor filters without disabling other consistency checks.",
-    version = "1.0.0"
+    version = "1.0.0",
+    url = MERIDIAN_URL
 };
 
 public void OnMapStart()

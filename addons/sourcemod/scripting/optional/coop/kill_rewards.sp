@@ -1,6 +1,7 @@
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <coop_skill_detect>
 
@@ -21,9 +22,10 @@ ConVar g_HealthEnabled, g_WitchHealthEnabled, g_AmmoEnabled, g_Decay;
 public Plugin myinfo =
 {
     name = "Coop Kill Rewards",
-    author = "海洋空氣, norths7ar",
+    author = "海洋空氣, Northstar",
     description = "Settles health and capped reserve ammo from unified skill events.",
-    version = "2.1.0"
+    version = "2.1.0",
+    url = MERIDIAN_URL
 };
 public void OnPluginStart()
 {

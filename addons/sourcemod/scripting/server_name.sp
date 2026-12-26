@@ -2,14 +2,15 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 
 public Plugin myinfo =
 {
     name = "Dynamic Server Name",
-    author = "AstRedux contributors",
+    author = "Northstar",
     description = "Displays mode, SI wave settings and open survivor slots.",
     version = "1.0.0",
-    url = ""
+    url = MERIDIAN_URL
 };
 
 ConVar g_hostname;

@@ -11,7 +11,7 @@ bool g_mapActive;
 public Plugin myinfo =
 {
     name = "VScript Reloader",
-    author = "海洋空氣, norths7ar",
+    author = "海洋空氣, Northstar",
     description = "Owns VScript reload requests and publishes their completion.",
     version = "1.1.1",
     url = "https://github.com/Sglight/L4D2-AstMod-Scriptings/"

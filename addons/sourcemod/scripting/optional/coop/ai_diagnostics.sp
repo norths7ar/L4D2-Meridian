@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #include <profiler>
@@ -14,9 +15,10 @@
 // Observation only: no CommandABot, movement writes, path consumer ownership or
 // scheduler configuration. ai_tank alone owns the Tank path consumer bit.
 public Plugin myinfo = {
-    name = "AI Diagnostics", author = "AstRedux",
+    name = "AI Diagnostics", author = "Northstar",
     description = "Automatic complete Tank/SI sessions with bounded buffered logging",
-    version = AIDIAG_VERSION
+    version = AIDIAG_VERSION,
+    url = MERIDIAN_URL
 };
 
 #define QUEUE_SIZE 2048

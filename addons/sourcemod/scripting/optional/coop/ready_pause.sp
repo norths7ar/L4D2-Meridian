@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 #include <builtinvotes>
@@ -76,9 +77,10 @@ Handle g_deferredPauseTimer;
 public Plugin myinfo =
 {
 	name = "Coop ready and pause",
-	author = "CanadaRox, 海洋空氣, norths7ar",
+	author = "CanadaRox, 海洋空氣, Northstar",
 	description = "Per-player readiness, loading gate and start/resume countdowns",
-	version = "1.3.11"
+	version = "1.3.11",
+	url = MERIDIAN_URL
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int maxlen)

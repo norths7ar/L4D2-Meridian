@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 #undef REQUIRE_PLUGIN
@@ -18,9 +19,10 @@ bool g_gunsUsed, g_meleeUsed;
 public Plugin myinfo =
 {
 	name = "Coop admin tools",
-	author = "海洋空氣, norths7ar",
+	author = "海洋空氣, Northstar",
 	description = "Administrator player operations and emergency controls for Coop",
-	version = "1.7.0"
+	version = "1.7.0",
+	url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

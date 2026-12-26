@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 
@@ -11,9 +12,10 @@ float g_tempHealth[MAXPLAYERS + 1];
 public Plugin myinfo =
 {
 	name = "Coop medkit control",
-	author = "norths7ar",
+	author = "Northstar",
 	description = "Retains temporary health not replaced by medkit healing.",
-	version = "1.0.0"
+	version = "1.0.0",
+	url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

@@ -20,7 +20,7 @@
 public Plugin myinfo =
 {
 	name = "Tank Announcer",
-	author = "Visor, Forgetest, xoxo, Griffin, Blade, Sir, Amethyst contributors",
+	author = "Visor, Forgetest, xoxo, Griffin, Blade, Sir, Northstar",
 	description = "Independent spawn, incoming damage and outgoing facts announcements",
 	version = "1.0.0",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"

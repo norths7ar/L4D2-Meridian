@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <left4dhooks>
 #include <builtinvotes>
 #include <vote_policy>
@@ -11,9 +12,10 @@
 public Plugin myinfo =
 {
 	name = "Map settings",
-	author = "Norths7ar",
+	author = "Northstar",
 	description = "Persistent map settings with administrator controls and survivor votes",
-	version = "1.0.0"
+	version = "1.0.0",
+	url = MERIDIAN_URL
 };
 
 Handle g_vote;

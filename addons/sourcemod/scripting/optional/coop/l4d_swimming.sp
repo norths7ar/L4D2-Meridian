@@ -24,7 +24,7 @@
 	Plugin Info:
 
 *	Name	:	[L4D & L4D2] Swimming
-*	Author	:	SilverShot, northstar
+*	Author	:	SilverShot, Northstar
 *	Descrp	:	Lets players Swim and Dive in water.
 *	Link	:	https://forums.alliedmods.net/showthread.php?t=187565
 *	Plugins	:	https://sourcemod.net/plugins.php?exact=exact&sortby=title&search=1&author=Silvers
@@ -104,7 +104,7 @@ enum
 public Plugin myinfo =
 {
 	name = "[L4D & L4D2] Swimming",
-	author = "SilverShot",
+	author = "SilverShot, Northstar",
 	description = "Lets players Swim and Dive in water.",
 	version = PLUGIN_VERSION,
 	url = "https://forums.alliedmods.net/showthread.php?t=187565"

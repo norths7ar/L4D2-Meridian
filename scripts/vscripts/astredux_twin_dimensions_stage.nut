@@ -1,4 +1,4 @@
-// Norths7ar: replace Twin Dimensions' timed onslaught with two panic waves.
+// Northstar: replace Twin Dimensions' timed onslaught with two panic waves.
 // Stripper opens the passage at 40s; remaining infected can finish independently.
 DirectorOptions <-
 {

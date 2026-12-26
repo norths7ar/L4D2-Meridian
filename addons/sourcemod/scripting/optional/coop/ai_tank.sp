@@ -2,15 +2,17 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #include <left4dhooks>
 
 // Tank behavior extracted from Breezy's AI_HardSI. Rock lead follows Anne ai_tank3.
 public Plugin myinfo = {
-    name = "AI Tank", author = "Breezy, norths7ar",
+    name = "AI Tank", author = "Breezy, Northstar",
     description = "AI Tank movement, throws and opportunistic obstacle interaction",
-    version = "1.5.1"
+    version = "1.5.1",
+    url = MERIDIAN_URL
 };
 
 ConVar g_enable, hCvarTankBhop, hCvarTankRock, hCvarTankBhopStopDistance;

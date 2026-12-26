@@ -1,4 +1,4 @@
-// Norths7ar: replace Twin Dimensions' timed onslaught with three panic waves.
+// Northstar: replace Twin Dimensions' timed onslaught with three panic waves.
 // Stripper opens the passage at 60s; remaining infected can finish independently.
 // Retain the map's 20-infected batch size; AstRedux profiles can cap it further.
 DirectorOptions <-

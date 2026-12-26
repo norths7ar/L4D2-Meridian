@@ -344,7 +344,7 @@ ConVar
 public Plugin myinfo =
 {
 	name		= "Skill Detection",
-	author		= "Tabun, Griffin, Philogl, Sir, A1m`, norths7ar",
+	author		= "Tabun, Griffin, Philogl, Sir, A1m`, Northstar",
 	description = "Detects and reports skeets, crowns, levels, highpounces, etc.",
 	version		= PLUGIN_VERSION,
 	url			= "https://github.com/Tabbernaut/L4D2-Plugins"

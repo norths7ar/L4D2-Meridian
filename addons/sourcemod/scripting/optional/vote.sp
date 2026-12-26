@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <builtinvotes>
 #include <player_management>
 #include <vote_policy>
@@ -29,10 +30,10 @@ char g_Command[128];
 public Plugin myinfo =
 {
     name = "服务器投票菜单",
-    author = "HazukiYuro, 海洋空氣, Rework contributors",
+    author = "HazukiYuro, 海洋空氣, Northstar",
     description = "Shared vote menu, teammate kick and spectator votes",
     version = "2.0.0",
-    url = ""
+    url = MERIDIAN_URL
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)

@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 
@@ -16,9 +17,10 @@ float g_originalDuration[MAXPLAYERS + 1];
 public Plugin myinfo =
 {
 	name = "Coop Use Action Speed",
-	author = "海洋空氣, norths7ar",
+	author = "海洋空氣, Northstar",
 	description = "Adjusts Coop use-action duration for the active player-count profile.",
-	version = "1.1.0"
+	version = "1.1.0",
+	url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

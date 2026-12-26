@@ -8,7 +8,7 @@
 public Plugin myinfo =
 {
     name = "Per-Player Fakelag",
-    author = "ProdigySim, AstRedux maintainers",
+    author = "ProdigySim, Northstar",
     description = "Manual additional inbound packet latency; default zero.",
     version = "1.1.0",
     url = "https://github.com/ProdigySim/custom_fakelag"

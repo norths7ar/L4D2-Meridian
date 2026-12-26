@@ -1,5 +1,5 @@
 // Fictional Reality barricade panic, adapted from Margevonn's map script.
-// Norths7ar: exactly two waves; Tank and passage timing belong to Stripper.
+// Northstar: exactly two waves; Tank and passage timing belong to Stripper.
 // Population sizes retain the map settings and are capped by AstRedux profiles.
 
 Msg("Initiating AstRedux Fictional Reality barricade event!\n");

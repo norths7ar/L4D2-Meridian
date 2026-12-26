@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 #undef REQUIRE_EXTENSIONS
@@ -78,10 +79,10 @@ bool g_hasTrailOrigin[MAXPLAYERS + 1];
 public Plugin myinfo =
 {
 	name = "SI Unstuck",
-	author = "OpenAI",
+	author = "Northstar",
 	description = "Moves a stuck live AI special infected to a safe hidden nav position",
 	version = "1.5.0",
-	url = ""
+	url = MERIDIAN_URL
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int errMax)

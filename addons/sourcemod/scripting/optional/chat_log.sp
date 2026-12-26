@@ -2,13 +2,15 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 
 public Plugin myinfo =
 {
     name = "Chat and Command Log",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Daily player chat and command input logs",
-    version = "1.1.0"
+    version = "1.1.0",
+    url = MERIDIAN_URL
 };
 
 enum { Chat, Commands, LogCount }

@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 
 #define PLUGIN_VERSION "1.0.0"
 
@@ -11,10 +12,10 @@ char g_Reason[192];
 public Plugin myinfo =
 {
     name = "L4D2 systemd restart",
-    author = "L4D2-Amethyst-Rework",
+    author = "Northstar",
     description = "Lets an authorized admin request a clean systemd-managed restart",
     version = PLUGIN_VERSION,
-    url = ""
+    url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

@@ -50,7 +50,7 @@ ConVar hRatioDamage;
 public Plugin myinfo =
 {
 	name = "Coop Challenge",
-	author = "海洋空氣, norths7ar",
+	author = "海洋空氣, Northstar",
 	description = "Difficulty Controller for Coop.",
 	version = "2.12.0",
 	url = "https://github.com/Sglight/L4D2-AstMod-Scriptings/"

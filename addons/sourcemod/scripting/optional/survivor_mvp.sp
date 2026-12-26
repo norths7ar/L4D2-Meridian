@@ -84,7 +84,7 @@ Brevity flags:
 public Plugin:myinfo =
 {
     name = "Survivor MVP notification",
-    author = "Tabun, Artifacial, norths7ar",
+    author = "Tabun, Artifacial, Northstar",
     description = "Shows MVP for survivor team at end of round",
     version = "0.3.6",
     url = "https://github.com/alexberriman/l4d2_survivor_mvp"

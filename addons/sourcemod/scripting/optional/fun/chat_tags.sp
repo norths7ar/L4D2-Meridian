@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <clientprefs>
 #define TAG_CONFIG "configs/chat_tags.cfg"
 #define CUSTOM_BYTES 49
@@ -16,9 +17,10 @@ bool g_visible[MAXPLAYERS + 1], g_loaded[MAXPLAYERS + 1], g_banned[MAXPLAYERS + 
 public Plugin myinfo =
 {
     name = "Chat Tags",
-    author = "HexTags, AstRedux maintainers",
+    author = "HexTags, Northstar",
     description = "Configurable and custom tags on native chat messages.",
-    version = "1.2.1"
+    version = "1.2.1",
+    url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

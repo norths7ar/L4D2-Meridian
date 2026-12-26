@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 
@@ -15,9 +16,10 @@
 public Plugin myinfo =
 {
     name = "AutoWipe",
-    author = "Breezy, 海洋空氣, norths7ar",
+    author = "Breezy, 海洋空氣, Northstar",
     description = "Automatically rescues survivors when every living teammate is pinned.",
-    version = "1.6.3"
+    version = "1.6.3",
+    url = MERIDIAN_URL
 };
 
 ConVar g_cvEnabled;

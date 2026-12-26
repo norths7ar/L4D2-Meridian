@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #define L4D2UTIL_STOCKS_ONLY 1
@@ -31,9 +32,10 @@ bool g_roundEnded;
 public Plugin myinfo =
 {
     name = "Coop item glow",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Independent supply, hittable, stalled Tank and black-and-white survivor outlines.",
-    version = "1.4.1"
+    version = "1.4.1",
+    url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

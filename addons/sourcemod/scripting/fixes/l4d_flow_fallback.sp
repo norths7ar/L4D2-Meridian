@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <dhooks>
 #include <left4dhooks>
 
@@ -13,7 +14,8 @@ public Plugin myinfo =
 	name = "[L4D2] Flow Fallback",
 	author = "Northstar",
 	description = "Preserve complete flow results when round-restart initialization fails.",
-	version = PLUGIN_VERSION
+	version = PLUGIN_VERSION,
+	url = MERIDIAN_URL
 };
 
 enum

@@ -28,6 +28,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #undef REQUIRE_EXTENSIONS
@@ -74,9 +75,10 @@ bool g_limitPassPending;
 public Plugin myinfo =
 {
 	name = "Map Resource Rules",
-	author = "ProdigySim, norths7ar",
+	author = "ProdigySim, Northstar",
 	description = "Owns map supplies, weapon replacements and map resource permissions.",
-	version = "2.6.0"
+	version = "2.6.0",
+	url = MERIDIAN_URL
 };
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int maxlen)

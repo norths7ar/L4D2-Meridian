@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 
 #define TEAM_INFECTED 3
@@ -10,9 +11,10 @@
 public Plugin myinfo =
 {
     name = "Tank Health",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Controls newly spawned Tank health and engine scaling.",
-    version = "1.0.0"
+    version = "1.0.0",
+    url = MERIDIAN_URL
 };
 
 ConVar g_cvSpawnHealth;

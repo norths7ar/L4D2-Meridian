@@ -1,6 +1,7 @@
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 
@@ -8,8 +9,9 @@
 // TraceAttack runs before the engine's stomach multiplier: compensate without
 // replacing the incoming damage, preserving falloff and other damage modifiers.
 public Plugin myinfo = {
-    name = "L4D2 Sniper Hunter Bodyshot", author = "Visor, A1m`, norths7ar",
-    description = "Remove all sniper stomach bonuses against Hunters", version = "3.0.0"
+    name = "L4D2 Sniper Hunter Bodyshot", author = "Visor, A1m`, Northstar",
+    description = "Remove all sniper stomach bonuses against Hunters", version = "3.0.0",
+    url = MERIDIAN_URL
 };
 public void OnPluginStart() {
     for (int client = 1; client <= MaxClients; client++)

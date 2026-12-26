@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdkhooks>
 
 #define TEAM_SURVIVOR 2
@@ -11,9 +12,10 @@
 public Plugin myinfo =
 {
     name = "Tank Melee Damage",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Sets fixed damage dealt to Tanks by weapon_melee attacks.",
-    version = "1.0.0"
+    version = "1.0.0",
+    url = MERIDIAN_URL
 };
 
 ConVar g_cvDamage;

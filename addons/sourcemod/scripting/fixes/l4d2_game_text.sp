@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 
 // UTIL_HudMessage: channel, XY, two RGBA colors, effect, four timing floats.
 #define HUDMSG_HEADER_BYTES (1 + 8 + 8 + 1 + 16)
@@ -10,9 +11,10 @@
 public Plugin myinfo =
 {
     name = "L4D2 Game Text",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Displays map HudMsg instructions as center text on L4D2.",
-    version = "1.0.0"
+    version = "1.0.0",
+    url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

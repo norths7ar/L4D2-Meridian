@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 #include <colors>
@@ -22,9 +23,10 @@ bool g_specHud[MAXPLAYERS + 1], g_tankHud[MAXPLAYERS + 1];
 public Plugin myinfo =
 {
     name = "Spectator HUD",
-    author = "Visor, Forgetest, AstRedux maintainers",
+    author = "Visor, Forgetest, Northstar",
     description = "PVE subtraction of Hyper-V 3.9.1 spectator HUD.",
-    version = "1.0.2"
+    version = "1.0.2",
+    url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

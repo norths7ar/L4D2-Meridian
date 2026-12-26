@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 
 #define MAX_PROFILES 4
 #define TEAM_SURVIVOR 2
@@ -16,9 +17,10 @@ enum struct CachedProfile
 public Plugin myinfo =
 {
     name = "Profile Controller",
-    author = "norths7ar",
+    author = "Northstar",
     description = "Validates, selects, and applies declarative player-count profiles.",
-    version = "0.5.1"
+    version = "0.5.1",
+    url = MERIDIAN_URL
 };
 
 CachedProfile g_profiles[MAX_PROFILES + 1];

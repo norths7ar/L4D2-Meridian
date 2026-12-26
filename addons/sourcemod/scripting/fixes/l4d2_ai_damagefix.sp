@@ -83,7 +83,7 @@ int iHunterSkeetDamage[MAXPLAYERS+1]                        = { 0, ... };       
 public Plugin myinfo =
 {
     name = "Bot SI skeet/level damage fix",
-    author = "Tabun, dcx2, norths7ar",
+    author = "Tabun, dcx2, Northstar",
     description = "Makes AI SI take (and do) damage like human SI.",
     version = "1.1.1",
     url = "https://github.com/Tabbernaut/L4D2-Plugins/tree/master/ai_damagefix"

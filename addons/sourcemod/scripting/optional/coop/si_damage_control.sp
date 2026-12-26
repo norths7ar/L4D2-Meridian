@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #include <colors>
@@ -44,9 +45,10 @@ int g_iSmokerTongueWindowUserId[MAXPLAYERS + 1];
 public Plugin myinfo =
 {
 	name = "Coop SI Damage Control",
-	author = "海洋空氣, norths7ar",
+	author = "海洋空氣, Northstar",
 	description = "Controls Coop special-infected damage, tongue clears, and fast getup.",
-	version = "1.1.0"
+	version = "1.1.0",
+	url = MERIDIAN_URL
 };
 
 public void OnPluginStart()

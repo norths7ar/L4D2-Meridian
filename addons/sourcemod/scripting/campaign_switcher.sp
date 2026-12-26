@@ -2,6 +2,7 @@
 #pragma newdecls required
 
 #include <sourcemod>
+#include <meridian>
 #include <builtinvotes>
 #include <vote_policy>
 #include <imatchext>
@@ -31,10 +32,10 @@
 public Plugin myinfo =
 {
 	name = "Campaign Switcher",
-	author = "Chris Pringle, 海洋空氣, Forgetest, norths7ar",
+	author = "Chris Pringle, 海洋空氣, Forgetest, Northstar",
 	description = "Immediate Map votes, finale Map selection and Chapter votes",
 	version = PLUGIN_VERSION,
-	url = "https://github.com/Sglight/L4D2-Amethyst-Rework"
+	url = MERIDIAN_URL
 };
 
 ArrayList g_mapMissions;
