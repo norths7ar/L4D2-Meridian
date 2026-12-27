@@ -1,7 +1,5 @@
 // Panel presentation from Competitive Rework readyup/panel.inc, used by ZoneMod.
 // Original readyup authors: CanadaRox, Target.
-// The player-ready rendering is retained; only state access and command text
-// are connected to ready_pause. Existing center-screen hints remain separate.
 
 static const char readySymbol[2][] = {"☐", "☑"};
 static const char g_readyPanelCommands[][] = {
@@ -20,6 +18,78 @@ static float g_readyPanelStarted;
 float g_panelButtonTime[MAXPLAYERS + 1];
 static ConVar g_readyPanelConfig, g_readyPanelServerCvar, g_readyPanelMaxPlayers;
 Handle g_readyPanelCommandTimer;
+
+static char g_readyMap[PLATFORM_MAX_PATH];
+static char g_readyChapterName[128];
+static char g_readyChapterProgress[24];
+
+void ResetReadyChapter()
+{
+	g_readyMap[0] = '\0';
+}
+
+public void OnMissionCacheReload()
+{
+	ResetReadyChapter();
+}
+
+static void CacheReadyChapter()
+{
+	GetCurrentMap(g_readyMap, sizeof(g_readyMap));
+	g_readyChapterName[0] = '\0';
+	g_readyChapterProgress[0] = '\0';
+
+	// Resolve the BSP against the active mode's chapter list, including direct map starts.
+	ModeSymbol mode = CurrentMode;
+	MissionSymbol mission = CurrentMission;
+	if (!ModeSymbol.IsValid(mode) || !MissionSymbol.IsValid(mission)) return;
+
+	int count = mode.GetNumChapters(mission);
+	for (int i = 1; i <= count; i++)
+	{
+		KeyValues info = new KeyValues("chapter");
+		char map[PLATFORM_MAX_PATH];
+		if (mode.ExportChapter(mission, i, info))
+			info.GetString("Map", map, sizeof(map));
+		if (!StrEqual(map, g_readyMap, false))
+		{
+			delete info;
+			continue;
+		}
+		info.GetString("DisplayName", g_readyChapterName, sizeof(g_readyChapterName));
+		delete info;
+
+		FormatEx(g_readyChapterProgress, sizeof(g_readyChapterProgress), " <%d/%d>", i, count);
+		TrimString(g_readyChapterName);
+		if (g_readyChapterName[0] == '#')
+		{
+			for (int j = 1; g_readyChapterName[j]; j++)
+				g_readyChapterName[j] = CharToLower(g_readyChapterName[j]);
+			if (StrContains(g_readyChapterName, "#l4d360ui_levelname_") != 0 || !TranslationPhraseExists(g_readyChapterName[1]))
+				g_readyChapterName[0] = '\0';
+		}
+		return;
+	}
+}
+
+static void FormatReadyChapter(int viewer, char[] buffer, int length)
+{
+	char title[PLATFORM_MAX_PATH];
+	int start;
+	if (!g_readyChapterName[0]) strcopy(title, sizeof(title), g_readyMap);
+	else if (g_readyChapterName[0] == '#')
+	{
+		FormatEx(title, sizeof(title), "%T", g_readyChapterName[1], viewer);
+		// Official translations already prefix the title with "1: " or "1：".
+		int digits;
+		while (IsCharNumeric(title[digits])) digits++;
+		if (digits && title[digits] == ':') start = digits + 1;
+		else if (digits && StrContains(title[digits], "：") == 0) start = digits + strlen("：");
+		while (title[start] == ' ') start++;
+	}
+	else strcopy(title, sizeof(title), g_readyChapterName);
+	FormatEx(buffer, length, "%T", "ReadyPanelMap", viewer, title[start], g_readyChapterProgress);
+}
 
 void SetupReadyPanel()
 {
@@ -51,6 +121,7 @@ Action MenuCmd_Timer(Handle timer)
 
 void UpdateReadyPanel()
 {
+	if (!g_readyMap[0]) CacheReadyChapter();
 	for (int viewer = 1; viewer <= MaxClients; viewer++)
 	{
 		if (IsClientInGame(viewer) && !IsFakeClient(viewer) && !g_panelHidden[viewer]) DrawReadyPanel(viewer);
@@ -96,6 +167,9 @@ void DrawReadyPanel(int viewer)
 
 	g_readyPanelConfig.GetString(cfgName, sizeof(cfgName));
 	FormatEx(ServerBuffer, sizeof(ServerBuffer), "%T", "ReadyPanelHeader", viewer, ServerName, GetSeriousClientCount(), FindConVar("sv_maxplayers").IntValue, cfgName);
+	menuPanel.DrawText(ServerBuffer);
+
+	FormatReadyChapter(viewer, ServerBuffer, sizeof(ServerBuffer));
 	menuPanel.DrawText(ServerBuffer);
 
 	FormatTime(ServerBuffer, sizeof(ServerBuffer), "%m/%d/%Y - %I:%M%p");

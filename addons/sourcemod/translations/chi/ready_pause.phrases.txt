@@ -19,6 +19,11 @@
 		"#format" "{1:s},{2:d},{3:d},{4:s}"
 		"chi" "▸ 服务器：{1} \n▸ 人数：{2}/{3}\n▸ 配置：{4}"
 	}
+	"ReadyPanelMap"
+	{
+		"#format" "{1:s},{2:s}"
+		"chi" "▸ 地图：{1}{2}"
+	}
 	"ReadyPanelCommands"
 	{
 		"chi" "▸ 指令："

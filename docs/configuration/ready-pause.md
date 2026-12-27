@@ -4,6 +4,8 @@
 
 常用命令为 `!r`／`!nr`、`!return`、`!pause`／`!unpause`，管理员可用 `!fs` 强制开始。模式参数见 [astredux.cfg](../../cfg/cfgogl/astredux/astredux.cfg)；实现入口为 [ready_pause.sp](../../addons/sourcemod/scripting/optional/coop/ready_pause.sp)，归位部分在 [start_area.inc](../../addons/sourcemod/scripting/optional/coop/ready_pause/start_area.inc)。
 
+Ready 面板按当前模式的战役章节表显示关卡名和进度。关卡名缺失或无法翻译时显示 BSP 名；找不到匹配章节时省略进度。
+
 ## 当前归位方式
 
 归位恢复使用引擎的 `warp_to_start_area`，清零速度后保留重力，落地再冻结。倒计时不等待落点认证，不再维护出生位置缓存、MapInfo／NAV 候选或失败回退位置，也不增加净空检查。

@@ -5,6 +5,7 @@
 #include <meridian>
 #include <sdktools>
 #include <left4dhooks>
+#include <imatchext>
 #include <builtinvotes>
 #include <colors>
 #undef REQUIRE_PLUGIN
@@ -79,7 +80,7 @@ public Plugin myinfo =
 	name = "Coop ready and pause",
 	author = "CanadaRox, 海洋空氣, Northstar",
 	description = "Per-player readiness, loading gate and start/resume countdowns",
-	version = "1.3.11",
+	version = "1.3.12",
 	url = MERIDIAN_URL
 };
 
@@ -107,6 +108,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int maxlen)
 public void OnPluginStart()
 {
 	LoadTranslations("ready_pause.phrases");
+	LoadTranslations("imatchext.phrases");
 	LoadTranslations("pause.phrases"); // Reuse Rework's pause countdown messages.
 	g_footer = new ArrayList(ByteCountToCells(MAX_FOOTER_LEN));
 	SetupReadyPanel();
@@ -169,6 +171,7 @@ public void OnPluginStart()
 
 public void OnMapStart()
 {
+	ResetReadyChapter();
 	// round_start can precede OnMapStart; retain that initialization signal.
 	bool roundInitialized = g_roundInitialized || g_lateLoad;
 	g_configsExecuted = false;
@@ -201,6 +204,7 @@ public void OnMapStart()
 
 public void OnMapEnd()
 {
+	ResetReadyChapter();
 	g_configsExecuted = false;
 	g_roundInitialized = false;
 	ToggleVoteCommandListener(false);
@@ -232,6 +236,7 @@ public void OnPluginEnd()
 
 public void OnConfigsExecuted()
 {
+	ResetReadyChapter();
 	PrecacheSounds();
 	// A mode may load this plugin on an already running map. OnMapStart and
 	// round_start establish the phase; the completed config batch reapplies the
