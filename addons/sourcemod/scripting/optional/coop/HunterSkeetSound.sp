@@ -1,21 +1,19 @@
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
-#include <meridian>
 #include <sdktools>
 #include <coop_skill_detect>
 /**
  * 装逼是游戏第一动力。
  * 受落子视频的启发，爆 ht 带嘟嘟音效，实际打起来也非常带感。
- * Historical name retained; Jockey skeets share the same sound.
+ * Adapted from AstMod's HunterSkeetSound.sp. Jockey skeets share the same sound.
  */
 public Plugin myinfo =
 {
     name = "HunterSkeetSound",
     author = "Northstar",
     description = "Hunter and Jockey skeet sound from resolved skill events.",
-    version = "2.1.1",
-    url = MERIDIAN_URL
+    version = "2.1.1"
 };
 public void OnMapStart()
 {

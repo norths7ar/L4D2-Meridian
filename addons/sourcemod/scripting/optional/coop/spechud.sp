@@ -2,7 +2,6 @@
 #pragma newdecls required
 
 #include <sourcemod>
-#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 #include <colors>
@@ -26,7 +25,7 @@ public Plugin myinfo =
     author = "Visor, Forgetest, Northstar",
     description = "PVE subtraction of Hyper-V 3.9.1 spectator HUD.",
     version = "1.0.2",
-    url = MERIDIAN_URL
+    url = "https://github.com/Target5150/MoYu_Server_Stupid_Plugins"
 };
 
 public void OnPluginStart()

@@ -2,7 +2,6 @@
 #pragma newdecls required
 
 #include <sourcemod>
-#include <meridian>
 #include <builtinvotes>
 #include <vote_policy>
 #include <imatchext>
@@ -35,7 +34,7 @@ public Plugin myinfo =
 	author = "Chris Pringle, 海洋空氣, Forgetest, Northstar",
 	description = "Immediate Map votes, finale Map selection and Chapter votes",
 	version = PLUGIN_VERSION,
-	url = MERIDIAN_URL
+	url = "http://forums.alliedmods.net/showthread.php?t=156392"
 };
 
 ArrayList g_mapMissions;

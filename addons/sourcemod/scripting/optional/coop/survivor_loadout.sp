@@ -2,7 +2,6 @@
 #pragma newdecls required
 
 #include <sourcemod>
-#include <meridian>
 #include <sdktools>
 #include <left4dhooks>
 #include <player_manager>
@@ -18,8 +17,7 @@ public Plugin myinfo =
 	name = "Coop survivor loadout",
 	author = "海洋空氣, Northstar",
 	description = "Preserves AstMod survivor inventory lifecycle for Coop",
-	version = "1.1.1",
-	url = MERIDIAN_URL
+	version = "1.1.1"
 };
 
 public void OnPluginStart()

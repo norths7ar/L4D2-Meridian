@@ -1,7 +1,6 @@
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
-#include <meridian>
 #include <sdktools>
 #include <dhooks>
 #include <left4dhooks>
@@ -42,8 +41,7 @@ public Plugin myinfo = {
 	name = PLUGIN_NAME,
 	author = PLUGIN_AUTHOR,
 	description = PLUGIN_DESCRIPTION,
-	version = PLUGIN_VERSION,
-	url = MERIDIAN_URL
+	version = PLUGIN_VERSION
 };
 
 public void OnPluginStart() {

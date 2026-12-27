@@ -1,7 +1,6 @@
 #pragma semicolon 1
 #pragma newdecls required
 #include <sourcemod>
-#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 
@@ -11,7 +10,7 @@
 public Plugin myinfo = {
     name = "L4D2 Sniper Hunter Bodyshot", author = "Visor, A1m`, Northstar",
     description = "Remove all sniper stomach bonuses against Hunters", version = "3.0.0",
-    url = MERIDIAN_URL
+    url = "https://github.com/Attano/L4D2-Competitive-Framework"
 };
 public void OnPluginStart() {
     for (int client = 1; client <= MaxClients; client++)

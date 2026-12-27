@@ -2,7 +2,6 @@
 #pragma newdecls required
 
 #include <sourcemod>
-#include <meridian>
 #include <sdktools>
 #include <sdkhooks>
 #include <colors>
@@ -48,7 +47,7 @@ public Plugin myinfo =
 	author = "海洋空氣, Northstar",
 	description = "Controls Coop special-infected damage, tongue clears, and fast getup.",
 	version = "1.1.0",
-	url = MERIDIAN_URL
+	url = "https://github.com/Sglight/L4D2-AstMod-Scriptings/"
 };
 
 public void OnPluginStart()

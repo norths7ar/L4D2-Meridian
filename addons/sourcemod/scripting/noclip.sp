@@ -2,7 +2,6 @@
 #pragma newdecls required
 
 #include <sourcemod>
-#include <meridian>
 #include <sdktools>
 #undef REQUIRE_PLUGIN
 #include <adminmenu>
@@ -14,8 +13,7 @@ public Plugin myinfo =
 	name = "Noclip",
 	author = "AlliedModders LLC, Northstar",
 	description = "Administrator noclip command and player management menu for all modes",
-	version = "1.1.0",
-	url = MERIDIAN_URL
+	version = "1.1.0"
 };
 
 public void OnPluginStart()
