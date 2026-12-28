@@ -12,10 +12,6 @@
 	{
 		"chi" "生成失败，请检查服务器日志。"
 	}
-	"AdminGunsSpawned"
-	{
-		"chi" "已按配置生成 T1 武器各一把。"
-	}
 	"AdminGunsDisabled"
 	{
 		"chi" "当前未启用 T1 武器补给。"
@@ -28,9 +24,29 @@
 	{
 		"chi" "!melee 每轮只能使用1次。"
 	}
-	"AdminMeleeSpawned"
+	"AdminMeleeFailed"
 	{
-		"chi" "已生成近战武器。"
+		"chi" "未能生成近战武器，未消耗本回合额度。"
+	}
+	"AdminDefibNotLive"
+	{
+		"chi" "正式开局后才能使用 !defib。"
+	}
+	"AdminDefibUsed"
+	{
+		"chi" "本回合全队已领取过电击器。"
+	}
+	"AdminDefibSurvivorOnly"
+	{
+		"chi" "只有存活的生还者才能领取电击器。"
+	}
+	"AdminDefibSlotFull"
+	{
+		"chi" "医疗包栏已占用，请腾空后再领取电击器。"
+	}
+	"AdminDefibFailed"
+	{
+		"chi" "电击器发放失败，未消耗本回合额度。"
 	}
 	"AdminPlayerAssistance"
 	{

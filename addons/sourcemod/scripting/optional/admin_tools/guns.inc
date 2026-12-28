@@ -41,16 +41,6 @@ Action CommandGuns(int client, int args)
 	return Plugin_Handled;
 }
 
-bool AdminWeapons_CanSpawn(int client, const char[] command)
-{
-	if (client == 0 || !IsClientInGame(client))
-	{
-		ReplyToCommand(client, "[SM] %t", "AdminGunsInGame");
-		return false;
-	}
-	return CheckCommandAccess(client, command, ADMFLAG_CHEATS);
-}
-
 void SpawnBasicGuns(int client)
 {
 	if (!AdminWeapons_CanSpawn(client, "sm_guns")) return;
@@ -100,7 +90,6 @@ void SpawnBasicGuns(int client)
 	}
 	g_gunsUsed = true;
 	LogAction(client, -1, "\"%L\" spawned %d configured T1 weapons", client, count);
-	PrintToChat(client, "[SM] %t", "AdminGunsSpawned");
 }
 
 bool FindAdminWeaponPositions(int client, int count, float positions[5][3], float angles[3])

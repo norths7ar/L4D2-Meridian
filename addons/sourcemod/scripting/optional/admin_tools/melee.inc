@@ -6,8 +6,21 @@ Action CommandMelee(int client, int args)
 		PrintToChat(client, "[SM] %t", "AdminMeleeUsed");
 		return Plugin_Handled;
 	}
+	int count = SpawnAdminMelee(client);
+	if (count == 0)
+	{
+		PrintToChat(client, "[SM] %t", "AdminMeleeFailed");
+		return Plugin_Handled;
+	}
+	g_meleeUsed = true;
+	LogAction(client, -1, "\"%L\" spawned %d melee weapons", client, count);
+	return Plugin_Handled;
+}
+
+int SpawnAdminMelee(int client)
+{
 	int table = FindStringTable("MeleeWeapons");
-	if (table == INVALID_STRING_TABLE) return Plugin_Handled;
+	if (table == INVALID_STRING_TABLE) return 0;
 	static const char weapons[][] = { "pitchfork", "shovel", "crowbar" };
 	float position[3];
 	GetClientEyePosition(client, position);
@@ -23,11 +36,5 @@ Action CommandMelee(int client, int args)
 		TeleportEntity(entity, position, NULL_VECTOR, NULL_VECTOR);
 		count++;
 	}
-	if (count > 0)
-	{
-		g_meleeUsed = true;
-		LogAction(client, -1, "\"%L\" spawned %d melee weapons", client, count);
-		PrintToChat(client, "[SM] %t", "AdminMeleeSpawned");
-	}
-	return Plugin_Handled;
+	return count;
 }

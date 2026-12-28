@@ -12,10 +12,6 @@
 	{
 		"en" "Could not spawn the guns. Check the server log."
 	}
-	"AdminGunsSpawned"
-	{
-		"en" "Spawned one of each configured T1 weapon."
-	}
 	"AdminGunsDisabled"
 	{
 		"en" "T1 weapon spawning is disabled."
@@ -28,9 +24,29 @@
 	{
 		"en" "!melee can only be used once per round."
 	}
-	"AdminMeleeSpawned"
+	"AdminMeleeFailed"
 	{
-		"en" "Spawned melee weapons."
+		"en" "No melee weapons spawned. The team can try again."
+	}
+	"AdminDefibNotLive"
+	{
+		"en" "Wait until the round is live to use !defib."
+	}
+	"AdminDefibUsed"
+	{
+		"en" "The team has already claimed its defibrillator this round."
+	}
+	"AdminDefibSurvivorOnly"
+	{
+		"en" "Only living survivors can claim a defibrillator."
+	}
+	"AdminDefibSlotFull"
+	{
+		"en" "Free up your first aid slot before using !defib."
+	}
+	"AdminDefibFailed"
+	{
+		"en" "Could not equip the defibrillator. The team can try again."
 	}
 	"AdminPlayerAssistance"
 	{
