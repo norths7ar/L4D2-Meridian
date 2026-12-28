@@ -23,6 +23,7 @@ ConVar g_slayBotTime;
 bool g_roundLive;
 bool g_lateLoad;
 Handle g_cleanupTimer;
+Handle g_characterRestoreTimer;
 bool g_transitionCaptured;
 int g_generation;
 int g_pendingReservation[MAXPLAYERS + 1];
@@ -48,7 +49,7 @@ public Plugin myinfo =
 	name = "Coop player manager",
 	author = "海洋空氣, Northstar",
 	description = "Coop join, spectator, bot-slot and player-team lifecycle",
-	version = "1.3.1",
+	version = "1.3.2",
 	url = MERIDIAN_URL
 };
 
@@ -97,7 +98,6 @@ public void OnPluginStart()
 	HookEvent("map_transition", EventMapTransition, EventHookMode_Post);
 	HookEvent("player_team", EventPlayerTeam, EventHookMode_Post);
 	HookEvent("player_disconnect", EventPlayerDisconnect, EventHookMode_Pre);
-	HookEvent("player_spawn", EventCharacterSpawn);
 	HookEvent("bot_player_replace", EventCharacterTransfer);
 	HookEvent("player_bot_replace", EventCharacterTransfer);
 	for (int client = 1; client <= MaxClients; client++)
@@ -228,9 +228,14 @@ public void OnMapStart()
 	CancelBotCleanup();
 	g_transitionCaptured = false;
 	// Loading the destination map must not consume the player's return window.
+	bool restoreCharacters;
 	for (int i = 0; i < MAX_RESERVATIONS; i++)
 		if (g_reservationRole[i] != 0 && g_reservationGeneration[i] == g_generation)
+		{
 			g_reservationExpires[i] = GetTime() + RoundToNearest(RESERVATION_TTL);
+			restoreCharacters = restoreCharacters || HasReservedCharacter(i);
+		}
+	if (restoreCharacters) g_characterRestoreTimer = CreateTimer(0.25, TimerRestoreCharacters, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		g_pendingReservation[client] = -1;
@@ -245,6 +250,7 @@ public void OnMapEnd()
 	Recovery_Reset(false);
 	g_roundLive = false;
 	CancelBotCleanup();
+	StopCharacterRestore();
 }
 
 public void OnClientPutInServer(int client)
@@ -407,6 +413,7 @@ public Action EventRoundStart(Event event, const char[] name, bool dontBroadcast
 public Action EventMapTransition(Event event, const char[] name, bool dontBroadcast)
 {
 	Recovery_Reset(false);
+	StopCharacterRestore();
 	CaptureReservations();
 	g_transitionCaptured = true;
 	g_roundLive = false;
@@ -422,6 +429,7 @@ public void L4D_OnFirstSurvivorLeftSafeArea_Post(int client)
 public void OnRoundIsLive()
 {
 	g_roundLive = true;
+	StopCharacterRestore();
 	bool waiting = CountValidReservations(RESERVATION_SURVIVOR) > 0;
 	for (int i = 0; i < MAX_RESERVATIONS; i++) ClearReservation(i);
 	for (int client = 1; client <= MaxClients; client++) g_requestToken[client]++;
@@ -527,7 +535,6 @@ void ClaimReservation(int client)
 	if (!ValidReservation(reservation)) return;
 	if (g_reservationRole[reservation] == RESERVATION_SURVIVOR)
 	{
-		RestoreReservedCharacter(client, reservation);
 		if (!g_reservationClaimed[reservation]) PrintToChat(client, "%t", "SeatRestored");
 		// Retain the identity until live/expiry so a later slow loader cannot
 		// displace somebody whose original seat was already restored.
@@ -765,11 +772,12 @@ void MakeRoomForReturningSurvivor(int returning)
 int FindSurvivorBot(int reservation = -1)
 {
 	int fallback;
+	bool preferCharacter = HasReservedCharacter(reservation) && g_reservationSet[reservation] == L4D2_GetSurvivorSetMod();
 	for (int client = 1; client <= MaxClients; client++)
 	{
 		if (!IsAvailableSurvivorBot(client)) continue;
 		if (!fallback) fallback = client;
-		if (CharacterReservationApplies(reservation)
+		if (preferCharacter
 			&& GetEntProp(client, Prop_Send, "m_survivorCharacter") == g_reservationCharacter[reservation]) return client;
 	}
 	return fallback;
@@ -781,12 +789,24 @@ bool IsAvailableSurvivorBot(int client)
 		&& GetClientTeam(client) == TEAM_SURVIVORS && L4D_GetIdlePlayerOfBot(client) <= 0;
 }
 
-bool CharacterReservationApplies(int reservation)
+bool HasReservedCharacter(int reservation)
+{
+	return ValidReservation(reservation) && g_reservationRole[reservation] == RESERVATION_SURVIVOR
+		&& g_reservationCharacter[reservation] >= 0 && g_reservationModel[reservation][0];
+}
+
+bool CharacterReservationApplies(int reservation, int survivorSet)
 {
 	// A map changing survivor sets owns that change; do not force old voices/models into it.
-	return ValidReservation(reservation) && g_reservationRole[reservation] == RESERVATION_SURVIVOR
-		&& g_reservationModel[reservation][0] && !IsInfectedModel(g_reservationModel[reservation])
-		&& g_reservationSet[reservation] == L4D2_GetSurvivorSetMod();
+	return HasReservedCharacter(reservation) && g_reservationSet[reservation] == survivorSet;
+}
+
+int ReservedCharacterCopies(int character, int survivorSet)
+{
+	int copies;
+	for (int i = 0; i < MAX_RESERVATIONS; i++)
+		if (CharacterReservationApplies(i, survivorSet) && g_reservationCharacter[i] == character) copies++;
+	return copies;
 }
 
 bool IsInfectedModel(const char[] model)
@@ -794,69 +814,119 @@ bool IsInfectedModel(const char[] model)
 	return StrContains(model, "models/infected/", false) == 0;
 }
 
-void RestoreReservedCharacter(int client, int reservation)
+void StopCharacterRestore()
 {
-	if (!IsHumanSurvivor(client) || !CharacterReservationApplies(reservation) || g_transitionCaptured) return;
+	delete g_characterRestoreTimer;
+}
+
+public Action TimerRestoreCharacters(Handle timer)
+{
+	bool hasRecords;
+	for (int i = 0; i < MAX_RESERVATIONS; i++)
+		if (HasReservedCharacter(i))
+		{
+			hasRecords = true;
+			break;
+		}
+	if (!hasRecords || g_roundLive || g_transitionCaptured)
+	{
+		g_characterRestoreTimer = null;
+		return Plugin_Stop;
+	}
+
+	// A team assignment can complete before the engine finishes setting up its
+	// body. Keep these records usable during preparation, independent of seat and
+	// ready state, so later arrivals and replacements can resolve a conflict.
+	int survivorSet = L4D2_GetSurvivorSetMod();
+	for (int client = 1; client <= MaxClients; client++)
+	{
+		if (!IsHumanSurvivor(client)) continue;
+		int reservation = FindReservation(client);
+		if (CharacterReservationApplies(reservation, survivorSet)) RestoreReservedCharacter(client, reservation, survivorSet);
+	}
+	return Plugin_Continue;
+}
+
+void RestoreReservedCharacter(int client, int reservation, int survivorSet)
+{
+	int oldCharacter = GetEntProp(client, Prop_Send, "m_survivorCharacter");
+	char oldModel[PLATFORM_MAX_PATH];
+	GetClientModel(client, oldModel, sizeof(oldModel));
+	if (oldCharacter < 0 || !oldModel[0] || IsInfectedModel(oldModel)) return;
+	if (oldCharacter == g_reservationCharacter[reservation])
+	{
+		if (!StrEqual(oldModel, g_reservationModel[reservation], false) && PrecacheModel(g_reservationModel[reservation], true))
+			SetEntityModel(client, g_reservationModel[reservation]);
+		return;
+	}
 	// Validate the complete ownership chain before writing. Returning humans may
 	// have been auto-assigned each other's characters; restore their own records
 	// together rather than treating that permutation as a permanent conflict.
 	int clients[MAXPLAYERS + 1], records[MAXPLAYERS + 1], count;
 	bool visited[MAXPLAYERS + 1];
+	int plannedCharacters[MAXPLAYERS + 1];
 	int current = client;
 	int matchingBot;
-	while (current > 0 && !visited[current])
+	while (current > 0)
 	{
 		int record = FindReservation(current);
-		if (!IsHumanSurvivor(current) || !CharacterReservationApplies(record)) return;
+		if (!IsHumanSurvivor(current) || !CharacterReservationApplies(record, survivorSet)) return;
+		if (current != client)
+		{
+			char currentModel[PLATFORM_MAX_PATH];
+			GetClientModel(current, currentModel, sizeof(currentModel));
+			if (!currentModel[0] || IsInfectedModel(currentModel)) return;
+		}
 		int character = g_reservationCharacter[record];
-		for (int i = 0; i < count; i++)
-			if (g_reservationCharacter[records[i]] == character) return;
 		visited[current] = true;
+		plannedCharacters[current] = character;
 		clients[count] = current;
 		records[count++] = record;
-		int occupant;
+		int occupied, bot, otherReturnee;
 		for (int other = 1; other <= MaxClients; other++)
 		{
 			if (other == current || !IsClientInGame(other)) continue;
 			int team = GetClientTeam(other);
 			if (team != TEAM_SURVIVORS && team != 4) continue;
+			if (visited[other])
+			{
+				// Earlier members of the chain have already reserved their future slots.
+				if (plannedCharacters[other] == character) occupied++;
+				continue;
+			}
 			if (GetEntProp(other, Prop_Send, "m_survivorCharacter") != character) continue;
-			// Never move scripted NPCs, idle-owned bots, or unreserved humans.
-			if (team == 4 || occupant) return;
-			if (!IsAvailableSurvivorBot(other) && !IsHumanSurvivor(other)) return;
-			occupant = other;
+			occupied++;
+			if (team == 4) continue;
+			if (!bot && IsAvailableSurvivorBot(other)) bot = other;
+			if (!otherReturnee && IsHumanSurvivor(other))
+			{
+				int otherRecord = FindReservation(other);
+				if (CharacterReservationApplies(otherRecord, survivorSet) && g_reservationCharacter[otherRecord] != character)
+					otherReturnee = other;
+			}
 		}
-		if (occupant && IsAvailableSurvivorBot(occupant)) { matchingBot = occupant; current = 0; break; }
-		current = occupant;
+		// Extra survivors may legitimately share a character. Preserve the
+		// captured multiplicity without moving idle-owned bots, NPCs or newcomers.
+		int copies = ReservedCharacterCopies(character, survivorSet);
+		if (occupied < copies) break;
+		if (bot) { matchingBot = bot; break; }
+		if (!otherReturnee) return;
+		current = otherReturnee;
 	}
-	if (current > 0 && visited[current] && current != client) return;
+	for (int i = 0; i < count; i++)
+		if (!PrecacheModel(g_reservationModel[records[i]], true)) return;
+
 	if (matchingBot)
 	{
-		char oldModel[PLATFORM_MAX_PATH];
-		GetClientModel(client, oldModel, sizeof(oldModel));
-		if (IsInfectedModel(oldModel)) return;
-		SetEntProp(matchingBot, Prop_Send, "m_survivorCharacter", GetEntProp(client, Prop_Send, "m_survivorCharacter"));
+		SetEntProp(matchingBot, Prop_Send, "m_survivorCharacter", oldCharacter);
 		SetEntityModel(matchingBot, oldModel);
 	}
 	for (int i = 0; i < count; i++)
 	{
 		int record = records[i];
-		PrecacheModel(g_reservationModel[record], true);
 		SetEntProp(clients[i], Prop_Send, "m_survivorCharacter", g_reservationCharacter[record]);
 		SetEntityModel(clients[i], g_reservationModel[record]);
 	}
-}
-
-public void EventCharacterSpawn(Event event, const char[] name, bool dontBroadcast)
-{
-	CreateTimer(0.2, TimerRestoreCharacter, event.GetInt("userid"), TIMER_FLAG_NO_MAPCHANGE);
-}
-
-public Action TimerRestoreCharacter(Handle timer, int userid)
-{
-	int client = GetClientOfUserId(userid);
-	if (IsHumanSurvivor(client)) RestoreReservedCharacter(client, FindReservation(client));
-	return Plugin_Stop;
 }
 
 public void EventCharacterTransfer(Event event, const char[] name, bool dontBroadcast)
@@ -877,7 +947,6 @@ public void EventCharacterTransfer(Event event, const char[] name, bool dontBroa
 	if (IsInfectedModel(model)) return;
 	SetEntProp(destination, Prop_Send, "m_survivorCharacter", GetEntProp(source, Prop_Send, "m_survivorCharacter"));
 	SetEntityModel(destination, model);
-	if (toPlayer) CreateTimer(0.2, TimerRestoreCharacter, GetClientUserId(player), TIMER_FLAG_NO_MAPCHANGE);
 }
 
 void KickSurvivorBots()
