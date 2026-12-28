@@ -80,7 +80,7 @@ public Plugin myinfo =
 	name = "Coop ready and pause",
 	author = "CanadaRox, 海洋空氣, Northstar",
 	description = "Per-player readiness, loading gate and start/resume countdowns",
-	version = "1.3.12",
+	version = "1.3.13",
 	url = MERIDIAN_URL
 };
 
@@ -299,9 +299,8 @@ public Action L4D_OnFirstSurvivorLeftSafeArea(int client)
 	if (!IsStartInitialized()) return Plugin_Handled;
 	if (!g_readyEnabled.BoolValue && !g_startPlacement && g_countdownTimer == null)
 		return RequireStartHuman() ? Plugin_Continue : Plugin_Handled;
-	// Do not teleport or issue client commands inside the Director detour.
-	// A failed boundary can fire again before the original call has unwound.
-	StartArea_RequestReturn(client, true, true);
+	// The Director reports only the first outside survivor, not each person leaving.
+	// The ready timer owns per-player boundary returns outside this detour.
 	return Plugin_Handled;
 }
 

@@ -1,4 +1,7 @@
 // Native ready-up warps are independent from countdown eligibility.
+#define START_UNMARKED_FLOW 600.0
+#define START_NAV_SETTLE 0.5
+
 enum StartReturnState
 {
     StartIdle, StartRequested, StartDone
@@ -8,10 +11,13 @@ bool g_readyWarp = true;
 bool g_startPlacement, g_startIntroPositions;
 int g_startEpoch;
 bool g_startLimited[MAXPLAYERS + 1], g_startInput[MAXPLAYERS + 1];
+bool g_startSawCheckpoint[MAXPLAYERS + 1];
 bool g_startBoundary[MAXPLAYERS + 1], g_startCounted[MAXPLAYERS + 1], g_startNotify[MAXPLAYERS + 1];
 int g_startLoopCount[MAXPLAYERS + 1];
 float g_startLoopTimes[MAXPLAYERS + 1][3], g_startRequestedAt[MAXPLAYERS + 1];
 float g_startNextNotice[MAXPLAYERS + 1];
+float g_startBoundaryRetry[MAXPLAYERS + 1], g_startNextBeep[MAXPLAYERS + 1];
+float g_startNextLandingLog[MAXPLAYERS + 1];
 bool IsReadySurvivor(int client)
 {
     return client > 0 && client <= MaxClients && IsClientInGame(client)
@@ -96,8 +102,12 @@ void StartArea_ResetClient(int client)
     StartArea_ClearRequest(client);
     g_startLimited[client] = false;
     g_startInput[client] = false;
+    g_startSawCheckpoint[client] = false;
     g_startLoopCount[client] = 0;
     g_startNextNotice[client] = 0.0;
+    g_startBoundaryRetry[client] = 0.0;
+    g_startNextBeep[client] = 0.0;
+    g_startNextLandingLog[client] = 0.0;
 }
 void StartArea_CancelRequests()
 {
@@ -151,15 +161,48 @@ void StartArea_RequestReturn(int client, bool notify = false, bool boundary = fa
     g_startRequestedAt[client] = GetEngineTime();
     g_startReturn[client] = StartRequested;
 }
+
+void StartArea_CheckBoundary(int client, float now)
+{
+    if (StartArea_FreeNoclip(client) || StartArea_IntroControlled(client)) return;
+    Address area = view_as<Address>(L4D_GetLastKnownArea(client));
+    if (area == Address_Null) return; // The Director also ignores unknown NAV.
+
+    int attrs = L4D_GetNavArea_SpawnAttributes(area);
+    bool checkpoint = (attrs & NAV_SPAWN_CHECKPOINT) != 0;
+    if (checkpoint) g_startSawCheckpoint[client] = true;
+
+    // Checkpoint departures use the Director's last-known-area test. Some starts
+    // lack that flag (or put one character on its edge). Flow starts at the
+    // native spawn area; permit a small opening region rather than warping on spawn.
+    bool inside = checkpoint || (attrs & NAV_SPAWN_PLAYER_START) != 0;
+    if (!inside && !g_startSawCheckpoint[client])
+    {
+        if (L4D2Direct_GetMapMaxFlowDistance() <= 0.0) return;
+        float flow = L4D2Direct_GetTerrorNavAreaFlow(area);
+        if (!(flow >= 0.0)) return;
+        inside = flow <= START_UNMARKED_FLOW;
+    }
+
+    if (inside)
+    {
+        if (g_startLimited[client] && StartArea_PhysicallySafe(client))
+        {
+            g_startLimited[client] = false;
+            g_startLoopCount[client] = 0;
+        }
+        return;
+    }
+    if (now >= g_startBoundaryRetry[client]) StartArea_RequestReturn(client, true, true);
+}
+
 void StartArea_Tick()
 {
+    float now = GetEngineTime();
     for (int c = 1; c<=MaxClients; c++)
     {
         if (!IsReadySurvivor(c))continue;
-        if (!g_startPlacement && g_countdownTimer==null && StartArea_PhysicallySafe(c) && L4D_IsInFirstCheckpoint(c))
-        {
-            g_startLimited[c] = false;
-        }
+        if (g_readyWarp && !g_startPlacement && g_countdownTimer == null) StartArea_CheckBoundary(c, now);
         if ((g_startPlacement || g_countdownTimer!=null) && g_startReturn[c]==StartIdle)StartArea_RequestReturn(c);
         if (g_startReturn[c]!=StartRequested)continue;
         if (g_readyWarp && StartArea_IntroControlled(c))
@@ -179,12 +222,19 @@ void StartArea_Tick()
             float velocity[3];
             TeleportEntity(c, NULL_VECTOR, NULL_VECTOR, velocity);
             SetEntPropFloat(c, Prop_Send, "m_flFallVelocity", 0.0);
+            // The last-known area may still be the old one immediately after a warp.
+            g_startBoundaryRetry[c] = now + START_NAV_SETTLE;
             StartArea_CountBoundaryTeleport(c);
             CreateTimer(1.0, StartArea_CheckLanding, GetClientSerial(c), TIMER_FLAG_NO_MAPCHANGE);
         }
         if (!g_readyWarp && !g_startBoundary[c]) SetReadyFrozen(c, false);
         g_startReturn[c] = StartDone;
-        if (g_startNotify[c] && g_readyWarp)EmitSoundToClient(c, "ui/beep_error01.wav");
+        if (g_startNotify[c] && g_readyWarp && !IsFakeClient(c)
+            && (!g_startBoundary[c] || now >= g_startNextBeep[c]))
+        {
+            if (g_startBoundary[c]) g_startNextBeep[c] = now + 1.0;
+            EmitSoundToClient(c, "ui/beep_error01.wav");
+        }
     }
     if (g_countdownTimer!=null)StartArea_FreezeLanded();
 }
@@ -220,8 +270,10 @@ public Action StartArea_CheckLanding(Handle timer, any serial)
 {
     int client = GetClientFromSerial(serial);
     if (!IsReadySurvivor(client) || !g_readyPhase) return Plugin_Stop;
-    if (!StartArea_PhysicallySafe(client))
+    float now = GetEngineTime();
+    if (!StartArea_PhysicallySafe(client) && now >= g_startNextLandingLog[client])
     {
+        g_startNextLandingLog[client] = now + 30.0;
         char map[128];
         float pos[3];
         GetCurrentMap(map, sizeof(map));
@@ -241,7 +293,11 @@ public void StartArea_PlayerReplace(Event event, const char[] name, bool dontBro
     int source = toPlayer ? bot : player;
     int target = toPlayer ? player : bot;
     bool limited = g_startLimited[source];
+    bool sawCheckpoint = g_startSawCheckpoint[source];
+    float boundaryRetry = g_startBoundaryRetry[source];
     StartArea_ResetClient(target);
     g_startLimited[target] = limited;
+    g_startSawCheckpoint[target] = sawCheckpoint;
+    g_startBoundaryRetry[target] = boundaryRetry;
     StartArea_ResetClient(source);
 }
