@@ -5,6 +5,7 @@
 - Meridian 是基于 L4D2 Competitive Rework 的服务端框架，当前以 AstRedux Coop/PVE 为维护主线。项目定位和常用入口见 `README.md`。
 - 游戏内的模式、插件、地图规则和战役菜单策略由 Meridian 维护。VPK 校验、菜单生成、主机部署和监控工具在独立仓库 L4D2-Azimuth 维护。
 - AstMod 保留在 `archive/astmod-legacy` 分支和 `v1.3.0` 标签，主分支维护 AstRedux 与现有 Zone 系列模式。
+- Zone 系列各模式跟随各自的官方上游，保持玩法规则、平衡性和插件行为一致。AstRedux 按 PVE 需求独立评估并选择性吸收上游改动。两者的行为差异通过模式配置或独立实现隔离。插件归属见[插件目录与共享实现](docs/architecture.md#插件目录与共享实现)。
 - 维护者的公开署名是 **Northstar**。插件作者、源码注释和文档署名统一使用此拼写。GitHub 登录名 `norths7ar` 用于账号和仓库地址。修改或迁移已有代码时保留原作者署名，并依据实际贡献补充。
 - 插件的 `myinfo.author` 与源码署名保持一致，保留原作者和上游来源注释。只有 Northstar 独立原创或本项目大规模重写的插件才在 `myinfo.url` 使用 `<meridian>` 中的 `MERIDIAN_URL`。其余插件保留可核实的原上游链接，缺少可靠来源时省略该字段。Amethyst-Rework 是 Meridian 的旧仓库名。
 - Competitive Rework 核心的大范围调整应有明确的项目需求，并经过针对性评审。
