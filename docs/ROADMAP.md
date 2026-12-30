@@ -35,7 +35,7 @@
 ### 不可稳定复现
 
 - 死亡玩家的自由视角在队友灭团后被拉动，并伴随坠落语音。已修复 Ready 错误修改死者移动状态的问题，完整画面与语音表现仍待复现；此前过关时镜头异常切换的原因也未确定。
-- 地图高级武器被替换后，偶尔仍显示旧武器的教学提示。复现时对照 `addons/sourcemod/logs/t2_visible.log`，确认服务端是否报告了原 T2 武器的可见事件。查明原因后移除 [临时诊断插件](../addons/sourcemod/scripting/optional/t2_visible_probe.sp) 和加载行。
+- 地图高级武器被替换后，偶尔仍显示旧武器的教学提示。复现时对照 `addons/sourcemod/logs/t2_visible.log`，确认服务端是否报告了原 T2 武器的可见事件。查明原因后移除 [临时诊断插件](../addons/sourcemod/scripting/optional/diagnostics/t2_visible_probe.sp) 和加载行。
 - 单人设置每波 3 特时曾持续只刷 2 特，之后未改配置自行恢复。
 - 飞行中的 Hunter 被倒地小手枪一发击杀，整条统计有且只有这一发，没有其他伤害或协助。
 - 地图Hopeless 救援关：普通尸潮／Tank 阶段之间出现异常长空窗，同时感觉特感波次被拉长。静态调查未确定根因，地图声明的特感间隔不足以解释整体救援节奏

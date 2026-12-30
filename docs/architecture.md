@@ -45,6 +45,7 @@
 | `plugins/anticheat/` | 默认加载的反作弊功能 |
 | `plugins/optional/` | 按需加载的共享功能、机制与修复 |
 | `plugins/optional/fun/` | 装饰与娱乐功能 |
+| `plugins/optional/diagnostics/` | 可独立停用的诊断插件，按需记录运行数据，不参与玩法决策 |
 | `plugins/optional/competitive/` | 依赖玩家特感、双方队伍或竞技计分规则的专用功能 |
 | `plugins/optional/coop/` | PVE 专用规则和流程 |
 | `plugins/disabled/` | 明确停用的插件 |
