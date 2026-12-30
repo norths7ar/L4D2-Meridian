@@ -36,3 +36,7 @@ SourceMod 日志位于 `addons/sourcemod/logs/`，引擎日志位于 `logs/`。
 AstRedux 在 SourceMod 日志目录按日期生成 `chat_YYYYMMDD.log`（全体和队伍聊天）和 `commands_YYYYMMDD.log`（聊天指令和玩家控制台的 SourceMod 指令）。指令参数默认脱敏，日志仅记录玩家输入，无法据此判断指令是否执行成功。插件不会自动清理旧日志。
 
 报错时记录时间、地图、模式和操作步骤，并保留对应日志。新增地图或更新插件后，实际验证模式加载、准备开局和换图；VPK 校验通过但游戏仍缺图时，检查引擎 `maps` 输出及 Campaign Switcher 日志。
+
+### 网络异常日志
+
+AstRedux 平时仅在内存中采样。正式对局出现网络或服务器帧时间异常时，插件将异常前后各玩家的采样数据写入 SourceMod 日志目录下的 `network_YYYYMMDD.log`。排查卡顿时，可对照同一时刻其他玩家的记录，并查看 `hint` 列是否标有「疑似客户端卡帧」。

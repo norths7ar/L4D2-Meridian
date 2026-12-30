@@ -1,0 +1,54 @@
+"Games"
+{
+	"left4dead2"
+	{
+		"Signatures"
+		{
+			"GetPlayerNetInfo"
+			{
+				"library" "engine"
+				"linux" "@_ZN14CVEngineServer16GetPlayerNetInfoEi"
+			}
+			"GetBufferSize"
+			{
+				"library" "engine"
+				"linux" "@_ZNK8CNetChan13GetBufferSizeEv"
+			}
+			"GetTime"
+			{
+				"library" "engine"
+				"linux" "@_ZNK8CNetChan7GetTimeEv"
+			}
+			"GetTimeSinceLastReceived"
+			{
+				"library" "engine"
+				"linux" "@_ZNK8CNetChan24GetTimeSinceLastReceivedEv"
+			}
+			"GetTotalPackets"
+			{
+				"library" "engine"
+				"linux" "@_ZNK8CNetChan15GetTotalPacketsEi"
+			}
+			"GetSequenceData"
+			{
+				"library" "engine"
+				"linux" "@_ZN8CNetChan15GetSequenceDataERiS0_S0_"
+			}
+			"IsValidPacket"
+			{
+				"library" "engine"
+				"linux" "@_ZNK8CNetChan13IsValidPacketEii"
+			}
+			"GetPacketTime"
+			{
+				"library" "engine"
+				"linux" "@_ZNK8CNetChan13GetPacketTimeEii"
+			}
+			"GetRemoteFramerate"
+			{
+				"library" "engine"
+				"linux" "@_ZNK8CNetChan18GetRemoteFramerateEPfS0_"
+			}
+		}
+	}
+}
