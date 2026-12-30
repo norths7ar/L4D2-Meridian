@@ -18,7 +18,7 @@
 
 
 
-#define PLUGIN_VERSION 		"2.11"
+#define PLUGIN_VERSION 		"2.11.1"
 
 /*======================================================================================
 	Plugin Info:
@@ -31,6 +31,11 @@
 
 ========================================================================================
 	Change Log:
+
+2.11.1 (29-Dec-2026)
+	- Fixed commands running more than once when a line with multiple commands overflowed the buffer.
+	- Fixed endlessly retrying commands that are too long for the engine to accept.
+	- Removed the unused pre hook and reduced memory used per stored command.
 
 2.11 (20-Jun-2026)
 	- Reverted debugging back to "0". Thanks to "uni963" for reporting.
@@ -103,7 +108,7 @@
 #include <dhooks>
 
 #define GAMEDATA			"command_buffer.games"
-#define ARGS_BUFFER_LENGTH	8192
+#define MAX_COMMAND_LENGTH	511 // Including null terminator. The engine rejects anything longer.
 
 #define DEBUGGING			0
 
@@ -127,7 +132,7 @@ public void OnPluginStart()
 {
 	CreateConVar("command_buffer_version", PLUGIN_VERSION, "Command and ConVar - Buffer Overflow Fixer plugin version.", FCVAR_NOTIFY|FCVAR_DONTRECORD);
 
-	g_aCommandList = new ArrayList(ByteCountToCells(ARGS_BUFFER_LENGTH));
+	g_aCommandList = new ArrayList(ByteCountToCells(MAX_COMMAND_LENGTH));
 
 	// ====================================================================================================
 	// Detour - Anytime convars are added to the buffer this will fire
@@ -145,9 +150,6 @@ public void OnPluginStart()
 	if( !hDetour )
 		SetFailState("Failed to find \"CCommandBuffer::InsertCommand\" signature.");
 
-	if( !DHookEnableDetour(hDetour, false, InsertCommand) )
-		SetFailState("Failed to detour \"CCommandBuffer::InsertCommand\".");
-
 	if( !DHookEnableDetour(hDetour, true, InsertCommandPost) )
 		SetFailState("Failed to detour post \"CCommandBuffer::InsertCommand\".");
 
@@ -158,7 +160,7 @@ public void OnPluginStart()
 		char cvar[64];
 		for( int i = 0; i < MAX_CVARS; i++ )
 		{
-			Format(cvar, sizeof(cvar), "sm_cvar_test_%d", i);
+			FormatEx(cvar, sizeof(cvar), "sm_cvar_test_%d", i);
 			CreateConVar(cvar, "0");
 		}
 		AutoExecConfig(true, "sm_cvar_test");
@@ -175,7 +177,7 @@ Action sm_cvar_test(int client, int args)
 
 	for( int i = 0; i < MAX_CVARS; i++ )
 	{
-		Format(temp, sizeof(temp), "sm_cvar_test_%d", i);
+		FormatEx(temp, sizeof(temp), "sm_cvar_test_%d", i);
 		cvar = FindConVar(temp);
 		if( cvar != null && cvar.IntValue != 1 ) cv++;
 	}
@@ -188,15 +190,15 @@ Action sm_cvar_test(int client, int args)
 // ====================================================================================================
 // Detour
 // ====================================================================================================
-MRESReturn InsertCommand(Handle hReturn, Handle hParams)
-{
-	return MRES_Ignored;
-}
-
 MRESReturn InsertCommandPost(Handle hReturn, Handle hParams)
 {
 	// See if the server was able to insert the command just fine.
 	if( DHookGetReturn(hReturn) )
+		return MRES_Ignored;
+
+	// Too long rather than an overflow, inserting it again would fail forever.
+	int iSize = DHookGetParam(hParams, 2);
+	if( iSize >= MAX_COMMAND_LENGTH )
 		return MRES_Ignored;
 
 	// The command buffer overflowed. Add the commands again on the next frame.
@@ -206,9 +208,9 @@ MRESReturn InsertCommandPost(Handle hReturn, Handle hParams)
 		RequestFrame(OnNextFrame);
 	}
 
-	// Get command argument.
-	static char sCurrentCommand[ARGS_BUFFER_LENGTH];
-	DHookGetParamString(hParams, 1, sCurrentCommand, sizeof(sCurrentCommand));
+	// Get command argument. It isn't terminated at the end of the command, any commands after it on the same line follow.
+	char sCurrentCommand[MAX_COMMAND_LENGTH];
+	DHookGetParamString(hParams, 1, sCurrentCommand, iSize + 1);
 
 	// Debug print
 	#if DEBUGGING
@@ -236,9 +238,9 @@ void OnNextFrame(any na)
 	ArrayList aCmdList = g_aCommandList;
 
 	// g_aCommandList.Clear(); // Does not free memory, delete and re-create.
-	g_aCommandList = new ArrayList(ByteCountToCells(ARGS_BUFFER_LENGTH));
+	g_aCommandList = new ArrayList(ByteCountToCells(MAX_COMMAND_LENGTH));
 
-	static char sCommand[ARGS_BUFFER_LENGTH];
+	char sCommand[MAX_COMMAND_LENGTH];
 
 	int length = aCmdList.Length;
 	for( int i = 0; i < length; i++ )
