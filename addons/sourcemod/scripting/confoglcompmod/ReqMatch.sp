@@ -64,8 +64,8 @@ void RM_OnModuleStart()
 	RegAdminCmd("sm_forcematch", RM_Cmd_ForceMatch, ADMFLAG_CONFIG, "Forces the game to use match mode");
 	RegAdminCmd("sm_fm", RM_Cmd_ForceMatch, ADMFLAG_CONFIG, "Forces the game to use match mode");
 	RegAdminCmd("sm_resetmatch", RM_Cmd_ResetMatch, ADMFLAG_CONFIG, "Forces match mode to turn off REGRADLESS for always on or forced match");
-	RegAdminCmd("sm_forcechangematch", RM_CMD_ChangeMatch, ADMFLAG_CONFIG, "Forces the match to be changed");
-	RegAdminCmd("sm_fchmatch", RM_CMD_ChangeMatch, ADMFLAG_CONFIG, "Forces the match to be changed");
+	RegAdminCmd("sm_forcechangematch", RM_Cmd_LoadOrChangeMatch, ADMFLAG_CONFIG, "Forces the match to be changed");
+	RegAdminCmd("sm_fchmatch", RM_Cmd_LoadOrChangeMatch, ADMFLAG_CONFIG, "Forces the match to be changed");
 
 	RM_hSbAllBotGame = FindConVar("sb_all_bot_game");
 
@@ -113,9 +113,14 @@ void RM_OnModuleStart()
 		}
 
 		RM_hChangeMatch.SetString("");
-		if (RM_UpdateCfgOn(sConfig, false))
+		if (RM_UpdateCfgOn(sConfig))
 		{
 			RM_Match_Load();
+		}
+		else
+		{
+			RM_hChangeMap.SetString("");
+			LogError("[%s] Config '%s' unavailable after match unload.", RM_MODULE_NAME, sConfig);
 		}
 	}
 }
@@ -177,7 +182,7 @@ static void RM_Frame_Autoload(DataPack data)
 	int generation = data.ReadCell();
 	delete data;
 
-	if (generation != RM_iAutoloadGeneration || !RM_hAutoLoad.BoolValue || RM_bIsAMatchActive)
+	if (generation != RM_iAutoloadGeneration || !RM_hAutoLoad.BoolValue || RM_bIsAMatchActive || RM_IsLoadPending())
 	{
 		return;
 	}
@@ -189,9 +194,24 @@ static void RM_Frame_Autoload(DataPack data)
 
 	char buffer[128];
 	RM_hAutoCfg.GetString(buffer, sizeof(buffer));
+	TrimString(buffer);
 
-	RM_UpdateCfgOn(buffer);
+	if (!RM_UpdateCfgOn(buffer))
+	{
+		LogError("[%s] Invalid confogl_match_autoconfig '%s'. No match mode loaded.", RM_MODULE_NAME, buffer);
+		return;
+	}
+
+	RM_hChangeMap.SetString("");
 	RM_Match_Load();
+}
+
+// The pending config and map belong to the reload already queued by the previous command.
+static bool RM_IsLoadPending()
+{
+	char pending[128];
+	RM_hChangeMatch.GetString(pending, sizeof(pending));
+	return RM_hReloaded.BoolValue || pending[0] != '\0';
 }
 
 static void RM_Match_Load()
@@ -203,6 +223,7 @@ static void RM_Match_Load()
 
 	if (!RM_bIsPluginsLoaded && !RM_HasPluginManager(0))
 	{
+		RM_hChangeMap.SetString("");
 		return;
 	}
 
@@ -266,11 +287,13 @@ static void RM_Match_Load()
 	// PrintToChatAll("\x01[\x05Confogl\x01] Match mode loaded!");
 	CPrintToChatAll("{blue}[{default}Confogl{blue}]{default} Match mode loaded!");
 
+	// The map must survive the plugin reload, but only belongs to this match.
+	char sMap[PLATFORM_MAX_PATH];
+	RM_hChangeMap.GetString(sMap, sizeof(sMap));
+	RM_hChangeMap.SetString("");
+
 	if (!RM_bIsMapRestarted && RM_hDoRestart.BoolValue)
 	{
-		char sMap[PLATFORM_MAX_PATH];
-		RM_hChangeMap.GetString(sMap, sizeof(sMap));
-
 		if (strlen(sMap) > 0)
 		{
 			CPrintToChatAll("{blue}[{default}Confogl{blue}]{default} Changing map to {green}%s{default}!", sMap);
@@ -393,28 +416,22 @@ static Action RM_Match_MapRestart_Timer(Handle hTimer, DataPack hDp)
 	return Plugin_Stop;
 }
 
-static bool RM_UpdateCfgOn(const char[] cfgfile, bool bIsPrint = true)
+static bool RM_UpdateCfgOn(const char[] cfgfile)
 {
-	if (SetCustomCfg(cfgfile))
+	// SetCustomCfg("") is a valid internal reset, never a valid match request.
+	if (cfgfile[0] == '\0' || !SetCustomCfg(cfgfile))
 	{
-		// PrintToChatAll("\x01[\x05Confogl\x01] Using \"\x04%s\x01\" config.", cfgfile);
-		CPrintToChatAll("{blue}[{default}Confogl{blue}]{default} Loading '{olive}%s{default}'.", cfgfile);
-
-		if (RM_bDebugEnabled || IsDebugEnabled())
-		{
-			LogMessage("[%s] Starting match on config %s", RM_MODULE_NAME, cfgfile);
-		}
-
-		return true;
+		return false;
 	}
 
-	if (bIsPrint)
+	CPrintToChatAll("{blue}[{default}Confogl{blue}]{default} Loading '{olive}%s{default}'.", cfgfile);
+
+	if (RM_bDebugEnabled || IsDebugEnabled())
 	{
-		// PrintToChatAll("\x01[\x05Confogl\x01] Config \"\x04%s\x01\" not found, using default config!", cfgfile);
-		CPrintToChatAll("{blue}[{default}Confogl{blue}]{default} Config '{olive}%s{default}' not found, using default config!", cfgfile);
+		LogMessage("[%s] Starting match on config %s", RM_MODULE_NAME, cfgfile);
 	}
 
-	return false;
+	return true;
 }
 
 static Action RM_Cmd_ForceMatch(int client, int args)
@@ -424,22 +441,29 @@ static Action RM_Cmd_ForceMatch(int client, int args)
 		return Plugin_Handled;
 	}
 
-	if (RM_bDebugEnabled || IsDebugEnabled())
+	return RM_Cmd_LoadOrChangeMatch(client, args);
+}
+
+static Action RM_Cmd_LoadOrChangeMatch(int client, int args)
+{
+	if (RM_IsLoadPending())
 	{
-		LogMessage("[%s] Match mode forced to load!", RM_MODULE_NAME);
+		return Plugin_Handled;
 	}
 
-	if (args < 1)
+	char config[128] = "";
+	if (args > 0)
 	{
-		// SetCustomCfg(""); //old code
-		// RM_Match_Load(); //old code
-
+		GetCmdArg(1, config, sizeof(config));
+	}
+	TrimString(config);
+	if (config[0] == '\0')
+	{
 		if (client == 0)
 		{
 			PrintToServer("[Confogl] Please specify a config to load.");
 		}
 		else {
-			// PrintToChat(client, "\x01[\x05Confogl\x01] Please specify a \x04config\x01 to load.");
 			CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Please specify a {olive}config{default} to load.");
 		}
 		return Plugin_Handled;
@@ -450,48 +474,57 @@ static Action RM_Cmd_ForceMatch(int client, int args)
 		return Plugin_Handled;
 	}
 
-	char sBuffer[128];
-	GetCmdArg(1, sBuffer, sizeof(sBuffer));
-
-	// RM_UpdateCfgOn(sBuffer); //old code
-
-	if (!RM_UpdateCfgOn(sBuffer, false))
-	{
-		if (client == 0)
-		{
-			PrintToServer("[Confogl] Config %s not found!", sBuffer);
-		}
-		else {
-			// PrintToChat(client, "\x01[\x05Confogl\x01] Please specify a \"\x04%s\x01\" to load.", sBuffer);
-			CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Config '{olive}%s{default}' not found!", sBuffer);
-		}
-
-		return Plugin_Handled;
-	}
-
-	char sMap[PLATFORM_MAX_PATH], sDisplayName[PLATFORM_MAX_PATH];
-
+	char targetMap[PLATFORM_MAX_PATH] = "";
 	if (args == 2)
 	{
-		GetCmdArg(2, sMap, sizeof(sMap));
-
-		if (FindMap(sMap, sDisplayName, sizeof(sDisplayName)) == FindMap_NotFound)
+		char map[PLATFORM_MAX_PATH];
+		GetCmdArg(2, map, sizeof(map));
+		if (FindMap(map, targetMap, sizeof(targetMap)) == FindMap_NotFound)
 		{
 			if (client == 0)
 			{
-				PrintToServer("[Confogl] Map %s not found!", sMap);
+				PrintToServer("[Confogl] Map %s not found!", map);
 			}
 			else {
-				CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Map '{olive}%s{default}' not found!", sMap);
+				CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Map '{olive}%s{default}' not found!", map);
 			}
 			return Plugin_Handled;
 		}
 
-		GetMapDisplayName(sDisplayName, sDisplayName, sizeof(sDisplayName));
-		RM_hChangeMap.SetString(sDisplayName);
+		GetMapDisplayName(targetMap, targetMap, sizeof(targetMap));
 	}
 
-	RM_Match_Load();
+	// Validate the map first. For a change, the old config must stay selected
+	// until its off cfg finishes; RM_OnModuleStart selects the new one after reload.
+	char path[PLATFORM_MAX_PATH];
+	bool valid = RM_bIsMatchModeLoaded ? BuildCustomCfgPath(path, sizeof(path), config) : RM_UpdateCfgOn(config);
+	if (!valid)
+	{
+		if (client == 0)
+		{
+			PrintToServer("[Confogl] Config %s not found!", config);
+		}
+		else {
+			CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Config '{olive}%s{default}' not found!", config);
+		}
+		return Plugin_Handled;
+	}
+
+	if (RM_bDebugEnabled || IsDebugEnabled())
+	{
+		LogMessage("[%s] Forcing match %s: %s", RM_MODULE_NAME, RM_bIsMatchModeLoaded ? "change" : "load", config);
+	}
+
+	RM_hChangeMap.SetString(targetMap);
+	if (RM_bIsMatchModeLoaded)
+	{
+		RM_hChangeMatch.SetString(config);
+		RM_Match_Unload(true);
+	}
+	else
+	{
+		RM_Match_Load();
+	}
 
 	return Plugin_Handled;
 }
@@ -508,83 +541,6 @@ static Action RM_Cmd_ResetMatch(int client, int args)
 		LogMessage("[%s] Match mode forced to unload!", RM_MODULE_NAME);
 	}
 
-	RM_Match_Unload(true);
-
-	return Plugin_Handled;
-}
-
-static Action RM_CMD_ChangeMatch(int client, int args)
-{
-	if (args < 1)
-	{
-		if (client == 0)
-		{
-			PrintToServer("[Confogl] Please specify a config to load.");
-		}
-		else {
-			CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Please specify a {olive}config{default} to load.");
-		}
-		return Plugin_Handled;
-	}
-
-	if (!RM_HasPluginManager(client))
-	{
-		return Plugin_Handled;
-	}
-
-	char sBuffer[128];
-	GetCmdArg(1, sBuffer, sizeof(sBuffer));
-
-	// Keep the current config selected until its off cfg has finished unloading it.
-	char sConfigPath[PLATFORM_MAX_PATH];
-	if (!BuildCustomCfgPath(sConfigPath, sizeof(sConfigPath), sBuffer))
-	{
-		if (client == 0)
-		{
-			PrintToServer("[Confogl] Config %s not found!", sBuffer);
-		}
-		else {
-			CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Config '{olive}%s{default}' not found!", sBuffer);
-		}
-
-		return Plugin_Handled;
-	}
-
-	char sMap[PLATFORM_MAX_PATH], sDisplayName[PLATFORM_MAX_PATH];
-
-	if (args == 2)
-	{
-		GetCmdArg(2, sMap, sizeof(sMap));
-
-		if (FindMap(sMap, sDisplayName, sizeof(sDisplayName)) == FindMap_NotFound)
-		{
-			if (client == 0)
-			{
-				PrintToServer("[Confogl] Map %s not found!", sMap);
-			}
-			else {
-				CPrintToChat(client, "{blue}[{default}Confogl{blue}]{default} Map '{olive}%s{default}' not found!", sMap);
-			}
-			return Plugin_Handled;
-		}
-
-		GetMapDisplayName(sDisplayName, sDisplayName, sizeof(sDisplayName));
-		RM_hChangeMap.SetString(sDisplayName);
-	}
-
-	// Unload
-	if (!RM_bIsMatchModeLoaded)
-	{
-		return Plugin_Handled;
-	}
-
-	if (RM_bDebugEnabled || IsDebugEnabled())
-	{
-		LogMessage("[%s] Match mode forced to unload! [Change in this case!]", RM_MODULE_NAME);
-	}
-
-	// The unload reloads every plugin, us included. RM_OnModuleStart then loads the new config.
-	RM_hChangeMatch.SetString(sBuffer);
 	RM_Match_Unload(true);
 
 	return Plugin_Handled;
