@@ -2,6 +2,7 @@
 
 #include <sourcemod>
 #include <sdktools>
+#include <left4dhooks>
 #undef REQUIRE_PLUGIN
 #include <confogl>
 #include <l4d2_saferoom_detect>
@@ -52,7 +53,7 @@ public Plugin:myinfo =
     name = "Precise saferoom detection",
     author = "Tabun, devilesk",
     description = "Allows checks whether a coordinate/entity/player is in start or end saferoom (uses saferoominfo.txt).",
-    version = "0.1.0",
+    version = "0.1.1",
     url = "https://github.com/devilesk/rl4d2l-plugins"
 }
 
@@ -282,14 +283,12 @@ bool IsPointInStartSaferoom(Float:location[3], entity=-1, bool:precise=false)
         
         return inSaferoom;
     }
-    else if (g_bLGOIsAvailable)
+
+    new Float:saferoom[3];
+    if (GetLegacyMapInfoPoint("start_point", saferoom))
     {
-        // trust confogl / mapinfo
-        
         new Float:saferoom_distance = LGO_GetMapValueFloat("start_dist", SR_RADIUS);
         new Float:saferoom_distance_extra = LGO_GetMapValueFloat("start_extra_dist", 0.0);
-        new Float:saferoom[3];
-        LGO_GetMapValueVector("start_point", saferoom, NULL_VECTOR);
         
         if ( entity != -1 && IsValidEntity(entity) && GetEntSendPropOffs(entity, "m_vecOrigin", true) != -1 )
         {
@@ -354,13 +353,12 @@ bool IsPointInEndSaferoom(Float:location[3], entity = -1, bool:precise=false)
         
         return inSaferoom;
     }
-    else if (g_bLGOIsAvailable)
+
+    // A finale's end radius describes the rescue area, not a saferoom to empty.
+    new Float:saferoom[3];
+    if (!L4D_IsMissionFinalMap() && GetLegacyMapInfoPoint("end_point", saferoom))
     {
-        // trust confogl / mapinfo
-        
         new Float:saferoom_distance = LGO_GetMapValueFloat("end_dist", SR_RADIUS);
-        new Float:saferoom[3];
-        LGO_GetMapValueVector("end_point", saferoom, NULL_VECTOR);
         
         if ( entity != -1 && IsValidEntity(entity) && GetEntSendPropOffs(entity, "m_vecOrigin", true) != -1 )
         {
@@ -374,6 +372,14 @@ bool IsPointInEndSaferoom(Float:location[3], entity = -1, bool:precise=false)
     return false;
 }
 
+
+bool:GetLegacyMapInfoPoint(const String:key[], Float:point[3])
+{
+    if (!g_bLGOIsAvailable || !LGO_IsMapDataAvailable()) return false;
+
+    LGO_GetMapValueVector(key, point, NULL_VECTOR);
+    return point[0] != 0.0 || point[1] != 0.0 || point[2] != 0.0;
+}
 
 // KeyValues
 // ---------
