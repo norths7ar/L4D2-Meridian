@@ -49,7 +49,7 @@ public Plugin myinfo =
 	name = "[L4D2] Ragdoll Tweaks",
 	author = "Sir, Northstar",
 	description = "Tunes infected ragdolls and optionally replaces survivor death models with L4D1 ragdolls.",
-	version = "1.2",
+	version = "1.3",
 	url = "https://github.com/SirPlease/L4D2-Competitive-Rework"
 };
 
@@ -101,13 +101,6 @@ public void OnClientPutInServer(int client)
 	SDKHook(client, SDKHook_OnTakeDamagePost, SDK_OnTakeDamagePost);
 }
 
-public void OnClientDisconnect(int client)
-{
-	// A client can disconnect before a player entity exists.
-	if (IsClientInGame(client) && !KeepSurvivorModel(client))
-		DetachRagdoll(client);
-}
-
 // Only bodies with pending collision or fade work need to be checked each frame.
 public void OnGameFrame()
 {
@@ -143,8 +136,6 @@ void Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast)
 Action SDK_OnSpawn(int client)
 {
 	g_bScalePlayerForce[client] = false;
-	if (!KeepSurvivorModel(client))
-		DetachRagdoll(client);
 	return Plugin_Continue;
 }
 
@@ -182,7 +173,6 @@ MRESReturn DTR_CreateRagdollEntity_Pre(int client, DHookParam hParams)
 	if (KeepSurvivorModel(client))
 		return MRES_Ignored;
 
-	DetachRagdoll(client);
 	g_bScaleRagdollForce = IsScaledGunfire(hParams);
 
 	if (!IsSurvivorTeam(client))
@@ -216,16 +206,6 @@ MRESReturn DTR_CreateRagdollEntity_Post(int client, DHookParam hParams)
 	}
 
 	return MRES_Ignored;
-}
-
-/*
-	A player owns one cs_ragdoll and reuses it on their next death. Respawning or leaving the server deletes it, so a
-	detached body stays until CCSRagdoll::PruneThink removes it.
-*/
-void DetachRagdoll(int client)
-{
-	if (GetEntPropEnt(client, Prop_Send, "m_hRagdoll") != -1)
-		SetEntPropEnt(client, Prop_Send, "m_hRagdoll", -1);
 }
 
 bool IsScaledGunfire(DHookParam hParams)
